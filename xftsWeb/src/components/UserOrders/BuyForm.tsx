@@ -1,8 +1,8 @@
 const BuyForm = () => {
     return (
         <>
-        <div>
-            <p>Retyrn</p>
+        <div >
+            <p className="text-">Retyrn</p>
         </div>
         <div>
             <p>Hi</p>

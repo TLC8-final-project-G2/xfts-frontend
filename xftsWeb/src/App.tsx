@@ -1,12 +1,13 @@
-import './App.css'
-import BuyForm from './components/UserOrders/BuyForm'
+
+import Dashboard from "./components/user/Dashboard"
+
 
 function App() {
 
   return (
-    <>
-     <BuyForm/>
-    </>
+    <div className="flex min-h-svh flex-col items-center justify-center">
+      <Dashboard />
+    </div>
   )
 }
 
