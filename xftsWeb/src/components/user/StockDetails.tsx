@@ -21,12 +21,13 @@ interface StockDetailsProps {
 const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
   const [timeframe, setTimeframe] = useState("1W");
   const [orderType, setOrderType] = useState("buy");
+  const [orderMethod, setOrderMethod] = useState<"limit" | "market">("limit");
   const [limitPrice, setLimitPrice] = useState(stock.price.toString());
   const [quantity, setQuantity] = useState("10");
 
-  const estimatedCost = (parseFloat(limitPrice) * parseInt(quantity)).toFixed(
-    2
-  );
+  const priceForCalculation =
+    orderMethod === "market" ? stock.price : parseFloat(limitPrice);
+  const estimatedCost = (priceForCalculation * parseInt(quantity)).toFixed(2);
   const buyingPower = "12,450.00";
 
   const mockStats = {
@@ -301,33 +302,63 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
           </div>
 
           {/* Order Type */}
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-xs text-gray-500 font-medium">
+          <div className="mb-4">
+            <label className="block text-xs text-gray-500 font-medium mb-2">
               Order Type
-            </span>
-            <button className="text-xs text-blue-600 font-medium flex items-center gap-1 hover:text-blue-700">
-              Limit Order <ChevronDown className="w-3 h-3" />
-            </button>
+            </label>
+            <div className="relative">
+              <select
+                value={orderMethod}
+                onChange={(e) =>
+                  setOrderMethod(e.target.value as "limit" | "market")
+                }
+                className="w-full appearance-none bg-white border border-gray-200 text-gray-900 text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:border-gray-400 focus:ring-2 focus:ring-gray-100 transition-all font-medium cursor-pointer"
+              >
+                <option value="limit">Limit Order</option>
+                <option value="market">Market Order</option>
+              </select>
+              <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+            </div>
           </div>
 
           {/* Inputs */}
           <div className="space-y-4 mb-6">
-            <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1.5">
-                Limit Price
-              </label>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
-                  $
-                </span>
-                <input
-                  type="text"
-                  value={limitPrice}
-                  onChange={(e) => setLimitPrice(e.target.value)}
-                  className="w-full bg-white border border-gray-200 text-gray-900 text-sm rounded-lg pl-6 pr-3 py-2 focus:outline-none focus:border-gray-400 focus:ring-2 focus:ring-gray-100 transition-all font-medium"
-                />
+            {orderMethod === "limit" && (
+              <div>
+                <label className="block text-xs font-medium text-gray-700 mb-1.5">
+                  Limit Price
+                </label>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
+                    $
+                  </span>
+                  <input
+                    type="text"
+                    value={limitPrice}
+                    onChange={(e) => setLimitPrice(e.target.value)}
+                    className="w-full bg-white border border-gray-200 text-gray-900 text-sm rounded-lg pl-6 pr-3 py-2 focus:outline-none focus:border-gray-400 focus:ring-2 focus:ring-gray-100 transition-all font-medium"
+                  />
+                </div>
               </div>
-            </div>
+            )}
+            {orderMethod === "market" && (
+              <div>
+                <label className="block text-xs font-medium text-gray-700 mb-1.5">
+                  Market Price
+                </label>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
+                    $
+                  </span>
+                  <input
+                    type="text"
+                    value={stock.price.toFixed(2)}
+                    disabled
+                    className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg pl-6 pr-3 py-2 focus:outline-none cursor-not-allowed font-medium"
+                  />
+                </div>
+              </div>
+            )}
             <div>
               <label className="block text-xs font-medium text-gray-700 mb-1.5">
                 Quantity
