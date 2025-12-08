@@ -1,75 +1,112 @@
+"use client";
+
 import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { TrendingUp, TrendingDown, Edit2, X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogFooter,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 
-interface Order {
+interface HistoricalTrade {
   id: string;
-  productName: string;
-  type: "BUY" | "SELL";
+  symbol: string;
+  side: "BUY" | "SELL";
   quantity: number;
-  price: number;
-  orderType: string;
-  status: "OPEN" | "FILLED" | "CANCELLED";
-  createdAt: string;
+  executedPrice: number;
+  totalValue: number;
+  pnl: number;
+  status: "COMPLETED" | "CANCELLED" | "FAILED";
+  executedAt: string;
 }
 
-const mockOrders: Order[] = [
+const mockHistory: HistoricalTrade[] = [
   {
     id: "1",
-    productName: "AAPL",
-    type: "BUY",
-    quantity: 10,
-    price: 182.45,
-    orderType: "Limit",
-    status: "OPEN",
-    createdAt: new Date().toISOString(),
+    symbol: "TSLA",
+    side: "BUY",
+    quantity: 50,
+    executedPrice: 242.3,
+    totalValue: 12115,
+    pnl: 340,
+    status: "COMPLETED",
+    executedAt: "2024-11-30 14:22",
   },
   {
     id: "2",
-    productName: "TSLA",
-    type: "BUY",
-    quantity: 5,
-    price: 245.1,
-    orderType: "Market",
-    status: "FILLED",
-    createdAt: new Date(Date.now() - 86400000).toISOString(),
+    symbol: "GOOGL",
+    side: "SELL",
+    quantity: 30,
+    executedPrice: 139.5,
+    totalValue: 4185,
+    pnl: -125,
+    status: "COMPLETED",
+    executedAt: "2024-11-30 11:45",
   },
   {
     id: "3",
-    productName: "BTC",
-    type: "SELL",
-    quantity: 0.5,
-    price: 42105,
-    orderType: "Limit",
+    symbol: "META",
+    side: "BUY",
+    quantity: 100,
+    executedPrice: 418.75,
+    totalValue: 41875,
+    pnl: 0,
     status: "CANCELLED",
-    createdAt: new Date(Date.now() - 172800000).toISOString(),
+    executedAt: "2024-11-29 09:30",
+  },
+  {
+    id: "4",
+    symbol: "NFLX",
+    side: "SELL",
+    quantity: 25,
+    executedPrice: 280.6,
+    totalValue: 7015,
+    pnl: 215,
+    status: "COMPLETED",
+    executedAt: "2024-11-29 16:00",
+  },
+  {
+    id: "5",
+    symbol: "AMZN",
+    side: "BUY",
+    quantity: 75,
+    executedPrice: 195.2,
+    totalValue: 14640,
+    pnl: 0,
+    status: "FAILED",
+    executedAt: "2024-11-28 10:15",
   },
 ];
 
 interface EditOrderModalProps {
-  order: Order | null;
+  trade: HistoricalTrade | null;
   isOpen: boolean;
   onClose: () => void;
-  onSave: (id: string, updates: { quantity: number; price: number }) => void;
+  onSave: (id: string, updates: Partial<HistoricalTrade>) => void;
 }
 
-function EditOrderModal({
-  order,
+function EditTradeModal({
+  trade,
   isOpen,
   onClose,
   onSave,
 }: EditOrderModalProps) {
-  const [quantity, setQuantity] = useState(order?.quantity || 0);
-  const [price, setPrice] = useState(order?.price || 0);
+  const [quantity, setQuantity] = useState(trade?.quantity || 0);
+  const [price, setPrice] = useState(trade?.executedPrice || 0);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -86,59 +123,52 @@ function EditOrderModal({
       return;
     }
 
-    if (order?.status !== "OPEN") {
-      setError("Cannot modify closed or cancelled orders");
-      return;
-    }
-
     setIsLoading(true);
     try {
       await new Promise((resolve) => setTimeout(resolve, 500));
-      onSave(order!.id, { quantity, price });
+      onSave(trade!.id, {
+        quantity,
+        executedPrice: price,
+        totalValue: quantity * price,
+      });
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update order");
+      setError(err instanceof Error ? err.message : "Failed to update trade");
     } finally {
       setIsLoading(false);
     }
   };
 
-  if (!isOpen || !order) return null;
+  if (!isOpen || !trade) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit Order</DialogTitle>
-          <DialogDescription>Modify your open order details</DialogDescription>
+          <DialogTitle>Edit Trade - {trade.symbol}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
-          {/* Order Info - Read Only */}
           <div>
-            <Label className="text-xs font-semibold">Product</Label>
+            <Label className="text-xs font-semibold">Symbol</Label>
             <Input
               type="text"
-              value={order.productName}
+              value={trade.symbol}
               disabled
               className="opacity-50 cursor-not-allowed"
             />
           </div>
 
           <div>
-            <Label className="text-xs font-semibold">Order Type</Label>
+            <Label className="text-xs font-semibold">Side</Label>
             <Input
               type="text"
-              value={order.orderType}
+              value={trade.side}
               disabled
               className="opacity-50 cursor-not-allowed"
             />
-            <p className="text-xs text-muted-foreground mt-1">
-              Order type cannot be changed after creation
-            </p>
           </div>
 
-          {/* Editable Fields */}
           <div>
             <Label className="text-xs font-semibold">Quantity</Label>
             <Input
@@ -152,7 +182,7 @@ function EditOrderModal({
           </div>
 
           <div>
-            <Label className="text-xs font-semibold">Price</Label>
+            <Label className="text-xs font-semibold">Executed Price</Label>
             <Input
               type="number"
               min="0.01"
@@ -171,183 +201,237 @@ function EditOrderModal({
           )}
         </div>
 
-        {/* Actions */}
-        <div className="flex gap-3 mt-6">
-          <Button variant="outline" onClick={onClose} className="flex-1">
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <Button onClick={handleSave} disabled={isLoading} className="flex-1">
+          <Button onClick={handleSave} disabled={isLoading}>
             {isLoading ? "Saving..." : "Save Changes"}
           </Button>
-        </div>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
 
 export default function Orders() {
-  const [orders, setOrders] = useState<Order[]>(mockOrders);
-  const [filter, setFilter] = useState<"all" | "OPEN" | "FILLED" | "CANCELLED">(
-    "OPEN"
-  );
-  const [editingOrderId, setEditingOrderId] = useState<string | null>(null);
+  const [trades, setTrades] = useState<HistoricalTrade[]>(mockHistory);
+  const [searchSymbol, setSearchSymbol] = useState("");
+  const [filterStatus, setFilterStatus] = useState<string>("all");
+  const [filterSide, setFilterSide] = useState<string>("all");
+  const [editingTradeId, setEditingTradeId] = useState<string | null>(null);
 
-  const editingOrder = editingOrderId
-    ? orders.find((o) => o.id === editingOrderId) || null
+  const editingTrade = editingTradeId
+    ? trades.find((t) => t.id === editingTradeId) || null
     : null;
 
-  const filteredOrders =
-    filter === "all" ? orders : orders.filter((o) => o.status === filter);
+  const filteredTrades = trades.filter((trade) => {
+    const matchesSymbol = trade.symbol
+      .toLowerCase()
+      .includes(searchSymbol.toLowerCase());
+    const matchesStatus =
+      filterStatus === "all" || trade.status === filterStatus;
+    const matchesSide = filterSide === "all" || trade.side === filterSide;
+    return matchesSymbol && matchesStatus && matchesSide;
+  });
 
-  const handleCancelOrder = (id: string) => {
-    if (confirm("Are you sure you want to cancel this order?")) {
-      setOrders(
-        orders.map((o) => (o.id === id ? { ...o, status: "CANCELLED" } : o))
+  const stats = {
+    total: trades.length,
+    completed: trades.filter((t) => t.status === "COMPLETED").length,
+    cancelled: trades.filter((t) => t.status === "CANCELLED").length,
+    failed: trades.filter((t) => t.status === "FAILED").length,
+  };
+
+  const handleCancelTrade = (id: string) => {
+    if (confirm("Are you sure you want to cancel this trade?")) {
+      setTrades(
+        trades.map((t) =>
+          t.id === id && t.status !== "CANCELLED"
+            ? { ...t, status: "CANCELLED" as const }
+            : t
+        )
       );
     }
   };
 
-  const handleModifyOrder = (
-    id: string,
-    updates: { quantity: number; price: number }
-  ) => {
-    setOrders(orders.map((o) => (o.id === id ? { ...o, ...updates } : o)));
-    setEditingOrderId(null);
+  const handleModifyTrade = (id: string, updates: Partial<HistoricalTrade>) => {
+    setTrades(trades.map((t) => (t.id === id ? { ...t, ...updates } : t)));
+    setEditingTradeId(null);
   };
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">Orders</h1>
-          <p className="text-muted-foreground mt-1">
-            Manage and track your trading orders
-          </p>
-        </div>
-        
+    <div className="space-y-6 p-6">
+      <div>
+        <h2 className="text-2xl font-bold text-foreground">Trade History</h2>
+        <p className="text-sm text-muted-foreground">
+          View all your past trading activity
+        </p>
+      </div>
+
+      {/* Stats */}
+      <div className="grid gap-4 md:grid-cols-4">
+        <Card>
+          <CardContent className="pt-6">
+            <p className="text-sm text-muted-foreground">Total Trades</p>
+            <p className="text-2xl font-bold">{stats.total}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-6">
+            <p className="text-sm text-muted-foreground">Completed</p>
+            <p className="text-2xl font-bold text-green-600">
+              {stats.completed}
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-6">
+            <p className="text-sm text-muted-foreground">Cancelled</p>
+            <p className="text-2xl font-bold text-gray-600">
+              {stats.cancelled}
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-6">
+            <p className="text-sm text-muted-foreground">Failed</p>
+            <p className="text-2xl font-bold text-red-600">{stats.failed}</p>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Filters */}
-      <div className="flex gap-2 flex-wrap">
-        {(["all", "OPEN", "FILLED", "CANCELLED"] as const).map((status) => (
-          <Button
-            key={status}
-            variant={filter === status ? "default" : "outline"}
-            onClick={() => setFilter(status)}
-          >
-            {status === "all" ? "All Orders" : status}
-            {status !== "all" &&
-              ` (${orders.filter((o) => o.status === status).length})`}
-          </Button>
-        ))}
+      <div className="flex flex-col md:flex-row gap-4">
+        <Input
+          placeholder="Search symbol (e.g., IBM, AAPL)"
+          value={searchSymbol}
+          onChange={(e) => setSearchSymbol(e.target.value)}
+          className="flex-1"
+        />
+        <Select value={filterStatus} onValueChange={setFilterStatus}>
+          <SelectTrigger className="w-full md:w-48">
+            <SelectValue placeholder="Filter by status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Status</SelectItem>
+            <SelectItem value="COMPLETED">Completed</SelectItem>
+            <SelectItem value="CANCELLED">Cancelled</SelectItem>
+            <SelectItem value="FAILED">Failed</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={filterSide} onValueChange={setFilterSide}>
+          <SelectTrigger className="w-full md:w-48">
+            <SelectValue placeholder="Filter by side" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Sides</SelectItem>
+            <SelectItem value="BUY">Buy</SelectItem>
+            <SelectItem value="SELL">Sell</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
-      {/* Orders Table */}
-      <div className="bg-card border border-border rounded-lg overflow-hidden">
+      {/* Table */}
+      <div className="border border-border rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border">
-                <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground">
-                  Product
-                </th>
-                <th className="text-center py-3 px-4 text-xs font-semibold text-muted-foreground">
-                  Type
-                </th>
-                <th className="text-right py-3 px-4 text-xs font-semibold text-muted-foreground">
-                  Qty
-                </th>
-                <th className="text-right py-3 px-4 text-xs font-semibold text-muted-foreground">
-                  Price
-                </th>
-                <th className="text-center py-3 px-4 text-xs font-semibold text-muted-foreground">
-                  Order Type
-                </th>
-                <th className="text-center py-3 px-4 text-xs font-semibold text-muted-foreground">
-                  Status
-                </th>
-                <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground">
-                  Date
-                </th>
-                <th className="text-center py-3 px-4 text-xs font-semibold text-muted-foreground">
-                  Actions
-                </th>
+              <tr className="border-b border-border bg-muted">
+                <th className="px-6 py-3 text-left font-semibold">Symbol</th>
+                <th className="px-6 py-3 text-left font-semibold">Side</th>
+                <th className="px-6 py-3 text-left font-semibold">Quantity</th>
+                <th className="px-6 py-3 text-left font-semibold">Price</th>
+                <th className="px-6 py-3 text-left font-semibold">Total</th>
+                <th className="px-6 py-3 text-left font-semibold">P&L</th>
+                <th className="px-6 py-3 text-left font-semibold">Status</th>
+                <th className="px-6 py-3 text-left font-semibold">Date</th>
+                <th className="px-6 py-3 text-center font-semibold">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {filteredOrders.map((order) => (
+              {filteredTrades.map((trade) => (
                 <tr
-                  key={order.id}
-                  className="border-b border-border hover:bg-muted/50"
+                  key={trade.id}
+                  className="border-b border-border hover:bg-muted/50 transition"
                 >
-                  <td className="py-3 px-4 font-medium">{order.productName}</td>
-                  <td className="py-3 px-4 text-center">
+                  <td className="px-6 py-3 font-semibold">{trade.symbol}</td>
+                  <td className="px-6 py-3">
                     <Badge
-                      variant={order.type === "BUY" ? "default" : "destructive"}
+                      variant={trade.side === "BUY" ? "default" : "secondary"}
                     >
-                      {order.type}
+                      {trade.side}
                     </Badge>
                   </td>
-                  <td className="py-3 px-4 text-right">{order.quantity}</td>
-                  <td className="py-3 px-4 text-right font-medium">
-                    ${order.price.toFixed(2)}
+                  <td className="px-6 py-3">{trade.quantity}</td>
+                  <td className="px-6 py-3">
+                    ${trade.executedPrice.toFixed(2)}
                   </td>
-                  <td className="py-3 px-4 text-center text-xs">
-                    {order.orderType}
+                  <td className="px-6 py-3">
+                    ${trade.totalValue.toLocaleString()}
                   </td>
-                  <td className="py-3 px-4 text-center">
+                  <td
+                    className={`px-6 py-3 font-semibold flex items-center gap-1 ${trade.pnl > 0 ? "text-green-600" : trade.pnl < 0 ? "text-red-600" : "text-muted-foreground"}`}
+                  >
+                    {trade.pnl > 0 && <TrendingUp size={14} />}
+                    {trade.pnl < 0 && <TrendingDown size={14} />}$
+                    {Math.abs(trade.pnl).toFixed(2)}
+                  </td>
+                  <td className="px-6 py-3">
                     <Badge
                       variant={
-                        order.status === "OPEN"
+                        trade.status === "COMPLETED"
                           ? "secondary"
-                          : order.status === "FILLED"
-                            ? "default"
-                            : "outline"
+                          : trade.status === "CANCELLED"
+                            ? "outline"
+                            : "destructive"
                       }
                     >
-                      {order.status}
+                      {trade.status}
                     </Badge>
                   </td>
-                  <td className="py-3 px-4 text-muted-foreground text-xs">
-                    {new Date(order.createdAt).toLocaleDateString()}
+                  <td className="px-6 py-3 text-muted-foreground">
+                    {trade.executedAt}
                   </td>
-                  <td className="py-3 px-4 text-center">
-                    {order.status === "OPEN" && (
-                      <div className="flex gap-2 justify-center">
-                        <button
-                          onClick={() => setEditingOrderId(order.id)}
-                          className="text-primary hover:text-primary/80 text-xs font-medium"
+                  <td className="px-6 py-3">
+                    <div className="flex items-center justify-center gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setEditingTradeId(trade.id)}
+                        className="text-blue-600 hover:text-blue-700"
+                      >
+                        <Edit2 size={16} />
+                      </Button>
+                      {trade.status !== "CANCELLED" && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleCancelTrade(trade.id)}
+                          className="text-red-600 hover:text-red-700"
                         >
-                          Edit
-                        </button>
-                        <button
-                          onClick={() => handleCancelOrder(order.id)}
-                          className="text-destructive hover:text-destructive/80 text-xs font-medium"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    )}
+                          <X size={16} />
+                        </Button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        {filteredOrders.length === 0 && (
+        {filteredTrades.length === 0 && (
           <div className="p-8 text-center">
-            <p className="text-muted-foreground">No orders found</p>
+            <p className="text-muted-foreground">No trades found</p>
           </div>
         )}
       </div>
 
-      {editingOrder && (
-        <EditOrderModal
-          order={editingOrder}
-          isOpen={editingOrderId !== null}
-          onClose={() => setEditingOrderId(null)}
-          onSave={handleModifyOrder}
+      {editingTrade && (
+        <EditTradeModal
+          trade={editingTrade}
+          isOpen={editingTradeId !== null}
+          onClose={() => setEditingTradeId(null)}
+          onSave={handleModifyTrade}
         />
       )}
     </div>
