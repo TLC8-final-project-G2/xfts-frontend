@@ -38,6 +38,13 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
+import { PieChart, Pie, Cell } from "recharts";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
+
 interface Portfolio {
   id: string;
   name: string;
@@ -324,73 +331,55 @@ const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
               </h3>
               <div className="flex-1 flex flex-col items-center justify-center relative">
                 <div className="w-48 h-48 relative">
-                  <svg
-                    viewBox="0 0 100 100"
-                    className="transform -rotate-90 w-full h-full"
+                
+                  <ChartContainer
+                    config={{
+                      crypto: { label: "Crypto", color: "#f97316" },
+                      stocks: { label: "Stocks", color: "#16a34a" },
+                      consumer: { label: "Consumer Tech", color: "#111827" },
+                      cash: { label: "Cash", color: "#2563eb" },
+                    }}
+                    className="w-48 h-48 mx-auto"
                   >
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r="40"
-                      fill="transparent"
-                      stroke="#f3f4f6"
-                      strokeWidth="12"
-                    ></circle>
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r="40"
-                      fill="transparent"
-                      stroke="#f97316"
-                      strokeWidth="12"
-                      strokeDasharray="62.8 251.2"
-                      strokeDashoffset="0"
-                    ></circle>
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r="40"
-                      fill="transparent"
-                      stroke="#16a34a"
-                      strokeWidth="12"
-                      strokeDasharray="42.7 251.2"
-                      strokeDashoffset="-62.8"
-                    ></circle>
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r="40"
-                      fill="transparent"
-                      stroke="#111827"
-                      strokeWidth="12"
-                      strokeDasharray="27.6 251.2"
-                      strokeDashoffset="-105.5"
-                    ></circle>
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r="40"
-                      fill="transparent"
-                      stroke="#d1d5db"
-                      strokeWidth="12"
-                      strokeDasharray="75.3 251.2"
-                      strokeDashoffset="-133.1"
-                    ></circle>
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r="40"
-                      fill="transparent"
-                      stroke="#2563eb"
-                      strokeWidth="12"
-                      strokeDasharray="15 251.2"
-                      strokeDashoffset="-208.4"
-                    ></circle>
-                  </svg>
-                  <div className="absolute inset-0 flex items-center justify-center flex-col">
-                    <span className="text-xs text-gray-400">Cash</span>
-                    <span className="text-lg font-bold text-gray-900">30%</span>
-                  </div>
+                   <div className="relative w-full h-full flex items-center justify-center">
+                 
+                    <PieChart  width={200} height={200}>
+                      <Pie
+                        data={[
+                          { name: "Crypto", value: 25, fill: "#f97316" },
+                          { name: "Stocks", value: 17, fill: "#16a34a" },
+                          { name: "Consumer Tech", value: 11, fill: "#111827" },
+                          { name: "Cash", value: 30, fill: "#2563eb" },
+                        ]}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={55}
+                        outerRadius={80}
+                        strokeWidth={0}
+                      >
+                        <Cell fill="#f97316" />
+                        <Cell fill="#16a34a" />
+                        <Cell fill="#111827" />
+                        <Cell fill="#2563eb" />
+                      </Pie>
+
+                      <ChartTooltip
+                        content={<ChartTooltipContent hideLabel />}
+                      />
+                    </PieChart>
+
+                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                      <span className="text-xs text-gray-400">Cash</span>
+                      <span className="text-lg font-bold text-gray-900">
+                        30%
+                      </span>
+                    </div>
+                       </div>
+                  </ChartContainer>
+                  
+        
                 </div>
               </div>
               <div className="mt-8 space-y-2">
@@ -404,7 +393,7 @@ const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
                 <div className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-green-600"></span>
-                    <span className="text-gray-600">Semiconductors</span>
+                    <span className="text-gray-600">Stocks</span>
                   </div>
                   <span className="font-medium">17%</span>
                 </div>

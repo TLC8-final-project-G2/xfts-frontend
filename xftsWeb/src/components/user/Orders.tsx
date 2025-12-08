@@ -150,7 +150,7 @@ function EditTradeModal({
 
         <div className="space-y-4">
           <div>
-            <Label className="text-xs font-semibold">Symbol</Label>
+            <Label className="text-xs font-semibold mb-2">Symbol</Label>
             <Input
               type="text"
               value={trade.symbol}
@@ -160,7 +160,7 @@ function EditTradeModal({
           </div>
 
           <div>
-            <Label className="text-xs font-semibold">Side</Label>
+            <Label className="text-xs font-semibold mb-2">Side</Label>
             <Input
               type="text"
               value={trade.side}
@@ -170,7 +170,7 @@ function EditTradeModal({
           </div>
 
           <div>
-            <Label className="text-xs font-semibold">Quantity</Label>
+            <Label className="text-xs font-semibold mb-2">Quantity</Label>
             <Input
               type="number"
               min="1"
@@ -182,7 +182,7 @@ function EditTradeModal({
           </div>
 
           <div>
-            <Label className="text-xs font-semibold">Executed Price</Label>
+            <Label className="text-xs font-semibold mb-2">Executed Price</Label>
             <Input
               type="number"
               min="0.01"

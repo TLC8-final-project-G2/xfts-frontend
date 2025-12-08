@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { SiteHeader } from "@/components/site-header";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+// import { SiteHeader } from "@/components/site-header";
 import EnhancedDashboard from "./EnhancedDashboard";
 import Test from "./Markets";
 import Orders from "./Orders";
@@ -43,7 +43,8 @@ export default function Dashboard() {
         }}
       />
       <SidebarInset>
-        <SiteHeader activeView={activeView} />
+         <SidebarTrigger className="ml-3 my-2" />
+         <hr />
         <div className="flex flex-1 flex-col">{renderContent()}</div>
       </SidebarInset>
     </SidebarProvider>

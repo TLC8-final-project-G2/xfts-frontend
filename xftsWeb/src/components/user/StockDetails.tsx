@@ -271,7 +271,7 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
       </main>
 
       {/* Right Panel: Order Entry */}
-      <aside className="w-80 border-l border-gray-200 bg-white hidden xl:flex flex-col shrink-0">
+      <aside className="w-80 border-l border-gray-200 bg-white hidden md:flex flex-col shrink-0">
         <div className="p-6 border-b border-gray-200">
           <h2 className="text-sm font-medium text-gray-900 mb-4">
             Place Order

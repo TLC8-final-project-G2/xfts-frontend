@@ -22,9 +22,9 @@ import {
 
 const data = {
   user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
+    name: "username",
+    email: "user@gmail.com",
+
   },
   navMain: [
     {
@@ -65,7 +65,7 @@ export function AppSidebar({
               asChild
               className="data-[slot=sidebar-menu-button]:p-1.5!"
             >
-              <a href="#">
+              <a href="/dashboard">
                 <IconInnerShadowTop className="size-5!" />
                 <span className="text-base font-semibold">XFTS</span>
               </a>

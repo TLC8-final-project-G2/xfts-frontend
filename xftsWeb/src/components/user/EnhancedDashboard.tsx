@@ -6,19 +6,16 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+
 import {
   TrendingUp,
   TrendingDown,
-  Wallet,
   Eye,
   EyeOff,
   ArrowUpRight,
   ArrowDownRight,
 } from "lucide-react";
 import {
-  LineChart,
-  Line,
   AreaChart,
   Area,
   XAxis,
@@ -31,12 +28,7 @@ import {
   Cell,
 } from "recharts";
 
-interface PortfolioSummary {
-  totalValue: number;
-  dayChange: number;
-  dayChangePercent: number;
-  weekChange: number;
-}
+
 
 interface WatchlistItem {
   symbol: string;
