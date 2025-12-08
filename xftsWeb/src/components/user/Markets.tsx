@@ -50,17 +50,12 @@ const Markets = () => {
   }
 
   return (
-    <div className="mt-8 px-4 lg:px-6">
+    <div className="mt-8 px-4 lg:px-8">
       <div className="px-3 mb-2 flex items-center justify-between">
         <span className="text-xs font-medium text-gray-400 uppercase tracking-wider">
           Watchlist
         </span>
-        <button
-          type="button"
-          className="text-gray-400 hover:text-gray-900 transition-colors"
-        >
-          <Plus className="w-4 h-4" />
-        </button>
+  
       </div>
       <div className="space-y-1">
         {watchlist.map((item) => (
@@ -72,12 +67,12 @@ const Markets = () => {
           >
             <div className="flex items-center gap-3">
               <div
-                className={`${item.color} w-6 h-6 rounded-full text-white flex items-center justify-center text-[10px] font-medium`}
+                className={`${item.color} w-10 h-10 rounded-full text-white flex items-center justify-center text-[10px] font-medium`}
               >
                 {item.symbol[0]}
               </div>
               <div className="text-left">
-                <div className="text-xs font-medium text-gray-900">
+                <div className="text-sm font-medium text-gray-900">
                   {item.symbol}
                 </div>
                 <div className="text-[10px] text-gray-500">{item.name}</div>
