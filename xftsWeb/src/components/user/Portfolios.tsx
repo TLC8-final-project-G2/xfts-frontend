@@ -27,6 +27,7 @@ import {
   Trash2,
   Bell,
   ArrowUpRight,
+  Search,
 } from "lucide-react";
 import {
   LineChart,
@@ -151,6 +152,27 @@ const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
   portfolio,
   onBack,
 }) => {
+  const [isAddingAssets, setIsAddingAssets] = useState(false);
+  const [selectedAssets, setSelectedAssets] = useState<AssetHolding[]>([]);
+  const [searchAsset, setSearchAsset] = useState("");
+
+  //filter assets by search
+  const filterSearchAsset = mockAssets.filter(asset => {
+    const lowercaseAsset = searchAsset.toLowerCase();
+    return (
+      asset.name.toLowerCase().includes(lowercaseAsset) || asset.symbol.toLowerCase().includes(lowercaseAsset)
+    );
+  });
+  
+
+  const handleAddAssets = () => {
+    if (selectedAssets){
+      selectedAssets.map(asset => mockAssets.push(asset));
+    }
+    setSelectedAssets([]);
+    setIsAddingAssets(false);
+  };
+  
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden bg-gray-50">
       {/* Header */}
@@ -244,9 +266,75 @@ const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
                 <h3 className="text-sm font-semibold text-gray-900">
                   Your Assets
                 </h3>
-                <button className="text-xs text-gray-500 hover:text-gray-900 font-medium">
-                  View All
-                </button>
+                <Dialog open={isAddingAssets} onOpenChange={setIsAddingAssets}>
+                  <DialogTrigger asChild>
+                    <Button variant={"outline"} className="bg-transparent">
+                      Add Assets
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Add Asset</DialogTitle>
+                    </DialogHeader>
+                    <DialogDescription>
+                      Add new assets to portfolio
+                    </DialogDescription>
+                    <div className="space-y-4">
+                      <div className="flex space-x-2 items-center">
+                        <Input className="" placeholder="Search for assets to add eg. AAPL" onChange={(e) => {setSearchAsset(e.target.value);}}/>
+                        <Search/>
+                      </div>
+                      <div className="flex flex-col space-y-3">
+                        {filterSearchAsset.map((asset, index) => {
+                          
+                          const uniqueId = `checkbox-${asset.symbol || index}`;
+
+                          return (
+                            
+                            <div key={uniqueId} className="inline-flex items-center">
+                              
+                              
+                              <label className="flex items-center cursor-pointer relative" htmlFor={uniqueId}>
+                                <input 
+                                  type="checkbox"
+                                  
+                                  id={uniqueId}
+                                  className="peer h-5 w-5 cursor-pointer transition-all appearance-none rounded shadow hover:shadow-md border border-slate-300 checked:bg-slate-800 checked:border-slate-800"
+                                />
+                                <span className="absolute text-white opacity-0 peer-checked:opacity-100 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                                  <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" stroke="currentColor" strokeWidth="1">
+                                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"></path>
+                                  </svg>
+                                </span>
+                              </label>
+
+                              <label 
+                                htmlFor={uniqueId} 
+                                className="cursor-pointer ml-2 text-slate-600 text-sm"
+                              >
+                                {asset.symbol} {asset.name}
+                              </label>
+                              
+
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          onClick={() => setIsAddingAssets(false)}
+                          className="flex-1"
+                        >
+                          Cancel
+                        </Button>
+                        <Button onClick={handleAddAssets} className="flex-1">
+                          Add Assets
+                        </Button>
+                      </div>
+                    </div>
+                  </DialogContent>
+                </Dialog>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
@@ -421,20 +509,6 @@ export default function Portfolios() {
     null
   );
 
-  const [isAddingAssets, setIsAddingAssets] = useState(false);
-  const [selectedAssets, setSelectedAssets] = useState<AssetHolding[]>([]);
-  const [searchAsset, setSearchAsset] = useState("");
-
-  
-
-  const handleAddAssets = () => {
-    if (selectedAssets){
-      selectedAssets.map(asset => mockAssets.push(asset));
-    }
-    setSelectedAssets([]);
-    setIsAddingAssets(false);
-  };
-
   const handleCreatePortfolio = () => {
     if (newPortfolioName.trim()) {
       const newPortfolio: Portfolio = {
@@ -597,6 +671,7 @@ export default function Portfolios() {
               </div>
 
               <div className="flex gap-2">
+              
                 <Button
                   variant="outline"
                   className="flex-1 gap-2 bg-transparent"
@@ -605,53 +680,6 @@ export default function Portfolios() {
                   <BarChart3 size={16} />
                   View Details
                 </Button>
-                
-                <Dialog open={isAddingAssets} onOpenChange={setIsAddingAssets}>
-                  <DialogTrigger asChild>
-                    <Button variant="outline" className="flex-1 bg-transparent" onClick={() => setSelectedPortfolio(portfolio)}>
-                      Add Assets
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>Add Asset to ###Visit###</DialogTitle>
-                    </DialogHeader>
-                    <div className="space-y-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="portfolio-name">Portfolio Name</Label>
-                        <Input
-                          id="portfolio-name"
-                          placeholder="e.g., Tech Stocks Portfolio"
-                          value={newPortfolioName}
-                          onChange={(e) => setNewPortfolioName(e.target.value)}
-                          onKeyDown={(e) =>
-                            e.key === "Enter" && handleCreatePortfolio()
-                          }
-                        />
-                      </div>
-                      <div className="flex gap-2">
-                        <Button
-                          variant="outline"
-                          onClick={() => setIsAddingAssets(false)}
-                          className="flex-1"
-                        >
-                          Cancel
-                        </Button>
-                        <Button onClick={handleAddAssets} className="flex-1">
-                          Add Assets
-                        </Button>
-                      </div>
-                    </div>
-                    <AddAssetsContent
-                      onCancel={() => setIsAddingAssets(false)}
-                      onConfirm={(items) => {
-                        console.log("Selected assets:", items);
-                        setSelectedAssets(items);
-                        setIsAddingAssets(false);
-                      }}
-                    />
-                  </DialogContent>
-                </Dialog>
               </div>
             </CardContent>
           </Card>
