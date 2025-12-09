@@ -167,7 +167,10 @@ const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
 
   const handleAddAssets = () => {
     if (selectedAssets){
-      selectedAssets.map(asset => mockAssets.push(asset));
+      selectedAssets.map(asset => {
+        mockAssets.push(asset);
+        console.log("asset pushed: ",asset)
+      });
     }
     setSelectedAssets([]);
     setIsAddingAssets(false);
@@ -290,9 +293,22 @@ const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
                           const uniqueId = `checkbox-${asset.symbol || index}`;
 
                           return (
-                            
-                            <div key={uniqueId} className="inline-flex items-center">
-                              
+                            <div key={uniqueId} className="flex justify-between">
+                              <div className="inline-flex gap-3">
+                                <div
+                                  className={`${asset.color} w-8 h-8 rounded-full text-white flex items-center justify-center text-xs font-semibold`}
+                                >
+                                  {asset.symbol[0]}
+                                </div>
+                                <div>
+                                  <div className="font-medium text-gray-900">
+                                    {asset.name}
+                                  </div>
+                                  <div className="text-[10px] text-gray-500">
+                                    {asset.symbol}
+                                   </div>
+                                </div>
+                              </div>
                               
                               <label className="flex items-center cursor-pointer relative" htmlFor={uniqueId}>
                                 <input 
@@ -300,6 +316,7 @@ const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
                                   
                                   id={uniqueId}
                                   className="peer h-5 w-5 cursor-pointer transition-all appearance-none rounded shadow hover:shadow-md border border-slate-300 checked:bg-slate-800 checked:border-slate-800"
+                                  
                                 />
                                 <span className="absolute text-white opacity-0 peer-checked:opacity-100 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
                                   <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" stroke="currentColor" strokeWidth="1">
@@ -307,15 +324,6 @@ const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
                                   </svg>
                                 </span>
                               </label>
-
-                              <label 
-                                htmlFor={uniqueId} 
-                                className="cursor-pointer ml-2 text-slate-600 text-sm"
-                              >
-                                {asset.symbol} {asset.name}
-                              </label>
-                              
-
                             </div>
                           );
                         })}
