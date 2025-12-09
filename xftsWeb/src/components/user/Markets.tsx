@@ -1,38 +1,8 @@
 import React, { useState } from "react";
 import { Plus, TrendingUp, TrendingDown } from "lucide-react";
 import StockDetails from "./StockDetails";
-
-interface WatchlistItem {
-  symbol: string;
-  name: string;
-  price: number;
-  change: number;
-  color: string;
-}
-
-const mockWatchlist: WatchlistItem[] = [
-  {
-    symbol: "AAPL",
-    name: "Apple Inc.",
-    price: 182.45,
-    change: 1.2,
-    color: "bg-black",
-  },
-  {
-    symbol: "TSLA",
-    name: "Tesla",
-    price: 245.1,
-    change: -0.8,
-    color: "bg-blue-600",
-  },
-  {
-    symbol: "BTC",
-    name: "Bitcoin",
-    price: 42105,
-    change: 2.4,
-    color: "bg-orange-500",
-  },
-];
+import type { WatchlistItem } from "@/types/watchlistItem";
+import { mockWatchlist } from "@/types/mockData";
 
 const Markets = () => {
   const [watchlist, setWatchlist] = useState<WatchlistItem[]>(mockWatchlist);

@@ -1,33 +1,17 @@
 import React, { useState } from "react";
-import {
-  Search,
-  Bell,
-  ArrowUpRight,
-  ArrowDownRight,
-  ChevronDown,
-} from "lucide-react";
-
-interface StockDetailsProps {
-  stock: {
-    symbol: string;
-    name: string;
-    price: number;
-    change: number;
-    color: string;
-  };
-  onBack: () => void;
-}
+import { Search, Bell, ArrowUpRight, ArrowDownRight, ChevronDown } from "lucide-react";
+import type { StockDetailsProps } from "@/types/stockDetailsProps";
 
 const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
   const [timeframe, setTimeframe] = useState("1W");
-  const [orderType, setOrderType] = useState("buy");
+  const [orderType, setOrderType] = useState<string>("buy");
   const [orderMethod, setOrderMethod] = useState<"limit" | "market">("limit");
   const [limitPrice, setLimitPrice] = useState(stock.price.toString());
-  const [quantity, setQuantity] = useState("10");
+  const [quantity, setQuantity] = useState("1");
 
   const priceForCalculation =
     orderMethod === "market" ? stock.price : parseFloat(limitPrice);
-  const estimatedCost = (priceForCalculation * parseInt(quantity)).toFixed(2);
+  const estimatedCost = 0 || (priceForCalculation * parseInt(quantity)).toFixed(2);
   const buyingPower = "12,450.00";
 
   const mockStats = {
@@ -39,6 +23,25 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
     low52w: "124.17",
     divYield: "0.52%",
     avgVol: "52.1M",
+  };
+
+  const handleOrder = (orderType: string) => {
+    if (orderType === "buy"){
+      handleBuy();
+    } else {
+      handleSell();
+    }
+
+  };
+
+  const handleSell = () =>{
+    console.log("order sold: ", orderMethod)
+
+  };
+
+  const handleBuy = () => {
+    console.log("order bought: ", orderMethod)
+
   };
 
   return (
@@ -333,7 +336,7 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
                     $
                   </span>
                   <input
-                    type="text"
+                    type="number"
                     value={limitPrice}
                     onChange={(e) => setLimitPrice(e.target.value)}
                     className="w-full bg-white border border-gray-200 text-gray-900 text-sm rounded-lg pl-6 pr-3 py-2 focus:outline-none focus:border-gray-400 focus:ring-2 focus:ring-gray-100 transition-all font-medium"
@@ -351,7 +354,7 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
                     $
                   </span>
                   <input
-                    type="text"
+                    type="number"
                     value={stock.price.toFixed(2)}
                     disabled
                     className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg pl-6 pr-3 py-2 focus:outline-none cursor-not-allowed font-medium"
@@ -365,7 +368,9 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
               </label>
               <div className="relative">
                 <input
-                  type="text"
+                  type="number"
+                  step="1"
+                  min={1}
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
                   className="w-full bg-white border border-gray-200 text-gray-900 text-sm rounded-lg pl-3 pr-12 py-2 focus:outline-none focus:border-gray-400 focus:ring-2 focus:ring-gray-100 transition-all font-medium"
@@ -392,7 +397,7 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
           </div>
 
           {/* Action Button */}
-          <button className="w-full bg-gray-900 hover:bg-black text-white text-sm font-medium py-2.5 rounded-lg shadow-sm hover:shadow transition-all duration-200 flex items-center justify-center gap-2">
+          <button className="w-full bg-gray-900 hover:bg-black text-white text-sm font-medium py-2.5 rounded-lg shadow-sm hover:shadow transition-all duration-200 flex items-center justify-center gap-2" onClick={() => handleOrder(orderType)}>
             <span>
               {orderType === "buy" ? "Buy" : "Sell"} {stock.symbol}
             </span>

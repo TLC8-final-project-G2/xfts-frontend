@@ -421,6 +421,20 @@ export default function Portfolios() {
     null
   );
 
+  const [isAddingAssets, setIsAddingAssets] = useState(false);
+  const [selectedAssets, setSelectedAssets] = useState<AssetHolding[]>([]);
+  // const [searchAsset, setSearchAsset] = useState("");
+
+  
+
+  const handleAddAssets = () => {
+    if (selectedAssets){
+      selectedAssets.map(asset => mockAssets.push(asset));
+    }
+    setSelectedAssets([]);
+    setIsAddingAssets(false);
+  };
+
   const handleCreatePortfolio = () => {
     if (newPortfolioName.trim()) {
       const newPortfolio: Portfolio = {
@@ -591,9 +605,53 @@ export default function Portfolios() {
                   <BarChart3 size={16} />
                   View Details
                 </Button>
-                <Button variant="outline" className="flex-1 bg-transparent">
-                  Add Assets
-                </Button>
+                
+                <Dialog open={isAddingAssets} onOpenChange={setIsAddingAssets}>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" className="flex-1 bg-transparent" onClick={() => setSelectedPortfolio(portfolio)}>
+                      Add Assets
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Add Asset to ###Visit###</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="portfolio-name">Portfolio Name</Label>
+                        <Input
+                          id="portfolio-name"
+                          placeholder="e.g., Tech Stocks Portfolio"
+                          value={newPortfolioName}
+                          onChange={(e) => setNewPortfolioName(e.target.value)}
+                          onKeyDown={(e) =>
+                            e.key === "Enter" && handleCreatePortfolio()
+                          }
+                        />
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          onClick={() => setIsAddingAssets(false)}
+                          className="flex-1"
+                        >
+                          Cancel
+                        </Button>
+                        <Button onClick={handleAddAssets} className="flex-1">
+                          Add Assets
+                        </Button>
+                      </div>
+                    </div>
+                    {/* <AddAssetsContent
+                      onCancel={() => setIsAddingAssets(false)}
+                      onConfirm={(items) => {
+                        console.log("Selected assets:", items);
+                        setSelectedAssets(items);
+                        setIsAddingAssets(false);
+                      }}
+                    /> */}
+                  </DialogContent>
+                </Dialog>
               </div>
             </CardContent>
           </Card>
