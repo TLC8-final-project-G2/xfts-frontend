@@ -44,6 +44,8 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
 
   };
 
+  const isFormValid = quantity.trim() &&  (orderMethod === 'market' || (orderMethod === 'limit' && limitPrice.trim()));
+
   return (
     <div className="flex-1 flex w-full h-full">
       {/* Main Content */}
@@ -390,14 +392,17 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
                 ${estimatedCost}
               </span>
             </div>
-            <div className="flex justify-between items-center text-xs">
-              <span className="text-gray-500">Buying Power</span>
-              <span className="font-medium text-gray-900">${buyingPower}</span>
-            </div>
+            {
+              orderType === "buy" &&
+              <div className="flex justify-between items-center text-xs">
+                <span className="text-gray-500">Buying Power</span>
+                <span className={`font-medium ${ Number(buyingPower.replace(/,/g, "")) >= Number(estimatedCost.replace(/,/g, "")) ? "text-gray-900" : "text-red-400"} `}>${buyingPower}</span>
+              </div>
+            }
           </div>
 
           {/* Action Button */}
-          <button className="w-full bg-gray-900 hover:bg-black text-white text-sm font-medium py-2.5 rounded-lg shadow-sm hover:shadow transition-all duration-200 flex items-center justify-center gap-2" onClick={() => handleOrder(orderType)}>
+          <button className={`w-full ${isFormValid ? "bg-gray-900 hover:bg-black" : "bg-gray-300 cursor-not-allowed text-gray-500"} text-white text-sm font-medium py-2.5 rounded-lg shadow-sm hover:shadow transition-all duration-200 flex items-center justify-center gap-2`} disabled = {!isFormValid} onClick={() => handleOrder(orderType)}>
             <span>
               {orderType === "buy" ? "Buy" : "Sell"} {stock.symbol}
             </span>
