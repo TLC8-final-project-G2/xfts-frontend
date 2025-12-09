@@ -145,75 +145,8 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
             </div>
 
             {/* Main Chart Visual */}
-            <MarketHistory />
-            {/* <div className="w-full h-80 bg-white rounded-xl border border-gray-200 p-4 mb-8 relative overflow-hidden shadow-sm">
-              <svg
-                className="w-full h-full"
-                preserveAspectRatio="none"
-                viewBox="0 0 1000 300"
-              >
-                <defs>
-                  <linearGradient
-                    id="chartGradient"
-                    x1="0"
-                    x2="0"
-                    y1="0"
-                    y2="1"
-                  >
-                    <stop
-                      offset="0%"
-                      stopColor="#10b981"
-                      stopOpacity="0.1"
-                    ></stop>
-                    <stop
-                      offset="100%"
-                      stopColor="#10b981"
-                      stopOpacity="0"
-                    ></stop>
-                  </linearGradient>
-                </defs>
-                <line
-                  x1="0"
-                  y1="75"
-                  x2="1000"
-                  y2="75"
-                  stroke="#f3f4f6"
-                  strokeWidth="1"
-                ></line>
-                <line
-                  x1="0"
-                  y1="150"
-                  x2="1000"
-                  y2="150"
-                  stroke="#f3f4f6"
-                  strokeWidth="1"
-                ></line>
-                <line
-                  x1="0"
-                  y1="225"
-                  x2="1000"
-                  y2="225"
-                  stroke="#f3f4f6"
-                  strokeWidth="1"
-                ></line>
-                <path
-                  d="M0,250 C100,240 150,260 250,200 C350,140 400,180 500,150 C600,120 700,160 800,100 C850,70 950,90 1000,50 V300 H0 Z"
-                  fill="url(#chartGradient)"
-                ></path>
-                <path
-                  d="M0,250 C100,240 150,260 250,200 C350,140 400,180 500,150 C600,120 700,160 800,100 C850,70 950,90 1000,50"
-                  fill="none"
-                  stroke="#10b981"
-                  strokeWidth="2"
-                ></path>
-              </svg>
-              <div className="absolute top-[50px] right-[20%] flex flex-col items-center pointer-events-none">
-                <div className="w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-white shadow-sm mb-1"></div>
-                <div className="bg-gray-900 text-white text-[10px] px-2 py-1 rounded shadow-lg font-medium">
-                  ${stock.price.toFixed(2)}
-                </div>
-              </div>
-            </div> */}
+            <MarketHistory product = {stock.symbol} />
+      
 
             {/* Stats Grid */}
 
