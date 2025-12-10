@@ -36,6 +36,7 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
 
   const handleOrder = (orderDetails: HistoricalTrade) => {
     mockHistory.push(orderDetails)
+    alert("Order added");
   };
 
   const isFormValid = quantity.trim() &&  (orderMethod === 'market' || (orderMethod === 'limit' && limitPrice.trim()));
