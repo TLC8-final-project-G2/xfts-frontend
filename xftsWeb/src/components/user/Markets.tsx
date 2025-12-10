@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Plus, TrendingUp, TrendingDown } from "lucide-react";
+import { useState } from "react";
+import { TrendingUp, TrendingDown } from "lucide-react";
 import StockDetails from "./StockDetails";
 import type { WatchlistItem } from "@/types/watchlistItem";
 import { mockWatchlist } from "@/types/mockData";

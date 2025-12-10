@@ -28,8 +28,6 @@ import {
   Cell,
 } from "recharts";
 
-
-
 interface WatchlistItem {
   symbol: string;
   price: number;

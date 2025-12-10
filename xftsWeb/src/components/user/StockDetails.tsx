@@ -7,17 +7,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import MarketHistory from "../MarketHistory";
-
-interface StockDetailsProps {
-  stock: {
-    symbol: string;
-    name: string;
-    price: number;
-    change: number;
-    color: string;
-  };
-  onBack: () => void;
-}
+import type { StockDetailsProps } from "@/types/stockDetailsProps";
 
 const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
   const [timeframe, setTimeframe] = useState("1W");
