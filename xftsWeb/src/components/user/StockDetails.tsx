@@ -39,7 +39,7 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
     alert("Order added");
   };
 
-  const isFormValid = quantity.trim() &&  (orderMethod === 'market' || (orderMethod === 'limit' && limitPrice.trim()));
+ const isFormValid = quantity.trim() &&  (orderMethod === 'market' || (orderMethod === 'limit' && limitPrice.trim())) && (Number(buyingPower.replace(/,/g, "")) >= Number(estimatedCost.replace(/,/g, "")));
 
   return (
     <div className="flex-1 flex w-full h-full">
