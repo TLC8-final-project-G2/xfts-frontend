@@ -19,16 +19,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  Plus,
-  TrendingUp,
-  TrendingDown,
-  BarChart3,
-  Trash2,
-  Bell,
-  ArrowUpRight,
-  Search,
-} from "lucide-react";
+import {Plus,TrendingUp,TrendingDown,BarChart3, Trash2,Bell,ArrowUpRight,Search,Apple, Zap, Bitcoin, Gamepad2} from "lucide-react";
 import {
   LineChart,
   Line,
@@ -152,9 +143,27 @@ const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
   portfolio,
   onBack,
 }) => {
-  const [isAddingAssets, setIsAddingAssets] = useState(false);
-  const [selectedAssets, setSelectedAssets] = useState<AssetHolding[]>([]);
-  const [searchAsset, setSearchAsset] = useState("");
+    const [isAddingAssets, setIsAddingAssets] = useState(false);
+    const [selectedAssets, setSelectedAssets] = useState<AssetHolding[]>([]);
+    const [searchAsset, setSearchAsset] = useState("");
+    const icons: Record<string, React.ReactNode> = {
+    AAPL: <Apple className="h-4 w-4" />,
+    TSLA: <Zap className="h-4 w-4" />,
+    BTC: <Bitcoin className="h-4 w-4" />,
+    NVDA: <Gamepad2 className="h-4 w-4" />,
+  };
+
+  const toggleAsset = (asset: AssetHolding) => {
+    setSelectedAssets((prev) => {
+      const exists = prev.some((a) => a.symbol === asset.symbol);
+
+      if (exists) {
+        return prev.filter((a) => a.symbol !== asset.symbol);
+      } else {
+        return [...prev, asset];
+      }
+    });
+  };
 
   //filter assets by search
   const filterSearchAsset = mockAssets.filter(asset => {
@@ -280,12 +289,12 @@ const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
                       <DialogTitle>Add Asset</DialogTitle>
                     </DialogHeader>
                     <DialogDescription>
-                      Add new assets to portfolio
+                      Add new assets to {portfolio.name}
                     </DialogDescription>
                     <div className="space-y-4">
-                      <div className="flex space-x-2 items-center">
-                        <Input className="" placeholder="Search for assets to add eg. AAPL" onChange={(e) => {setSearchAsset(e.target.value);}}/>
-                        <Search/>
+                      <div className="flex space-x-2 items-center relative">
+                        <Input className="" placeholder="Search assets to add eg. AAPL" onChange={(e) => {setSearchAsset(e.target.value);}}/>
+                        <Search className="absolute right-3 text-gray-400 -translate-y-1/2op-1/2  w-5 h-5"/>
                       </div>
                       <div className="flex flex-col space-y-3">
                         {filterSearchAsset.map((asset, index) => {
@@ -298,7 +307,7 @@ const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
                                 <div
                                   className={`${asset.color} w-8 h-8 rounded-full text-white flex items-center justify-center text-xs font-semibold`}
                                 >
-                                  {asset.symbol[0]}
+                                  {icons[asset.symbol] ? icons[asset.symbol] : (asset.symbol[0])}
                                 </div>
                                 <div>
                                   <div className="font-medium text-gray-900">
@@ -315,6 +324,8 @@ const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
                                   type="checkbox"
                                   
                                   id={uniqueId}
+                                  checked = {selectedAssets.some((a) => a.symbol === asset.symbol)}
+                                  onChange={() => toggleAsset(asset)}
                                   className="peer h-5 w-5 cursor-pointer transition-all appearance-none rounded shadow hover:shadow-md border border-slate-300 checked:bg-slate-800 checked:border-slate-800"
                                   
                                 />
