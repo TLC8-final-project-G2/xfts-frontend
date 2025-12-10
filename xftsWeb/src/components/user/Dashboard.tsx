@@ -5,6 +5,7 @@ import EnhancedDashboard from "./EnhancedDashboard";
 import Test from "./Markets";
 import Orders from "./Orders";
 import Portfolios from "./Portfolios";
+import ExchangeList from "../admin/ExchangeList";
 
 export default function Dashboard() {
   const [activeView, setActiveView] = useState("dashboard");
@@ -17,6 +18,8 @@ export default function Dashboard() {
         return <Portfolios />;
       case "markets":
         return <Test />;
+      case "admin-exchange":
+        return <ExchangeList/>;
       case "dashboard":
       default:
         return <EnhancedDashboard />;
@@ -39,6 +42,7 @@ export default function Dashboard() {
           else if (url === "portfolios") setActiveView("portfolios");
           else if (url === "markets") setActiveView("markets");
           else if (url === "dashboard") setActiveView("dashboard");
+          else if (url === "admin-exchange") setActiveView("admin-exchange");
         }}
       />
       <SidebarInset>
