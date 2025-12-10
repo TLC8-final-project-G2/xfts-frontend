@@ -197,11 +197,23 @@ export default function Orders() {
       </div>
 
       {/* Stats */}
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-6">
         <Card>
           <CardContent className="pt-6">
             <p className="text-sm text-muted-foreground">Total Trades</p>
-            <p className="text-2xl font-bold">{stats.total}</p>
+            <p className="text-2xl font-bold text-slate-800">{stats.total}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-6">
+            <p className="text-sm text-muted-foreground">Open</p>
+            <p className="text-2xl font-bold text-blue-600">{stats.open}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-6">
+            <p className="text-sm text-muted-foreground">Filled</p>
+            <p className="text-2xl font-bold text-amber-600">{stats.filled}</p>
           </CardContent>
         </Card>
         <Card>
@@ -215,11 +227,12 @@ export default function Orders() {
         <Card>
           <CardContent className="pt-6">
             <p className="text-sm text-muted-foreground">Cancelled</p>
-            <p className="text-2xl font-bold text-gray-600">
+            <p className="text-2xl font-bold text-zinc-500">
               {stats.cancelled}
             </p>
           </CardContent>
         </Card>
+        
         <Card>
           <CardContent className="pt-6">
             <p className="text-sm text-muted-foreground">Failed</p>
