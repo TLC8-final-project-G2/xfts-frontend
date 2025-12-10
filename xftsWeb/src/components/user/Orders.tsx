@@ -13,84 +13,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { TrendingUp, TrendingDown, Edit2, X } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
+import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogFooter,} from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-
-interface HistoricalTrade {
-  id: string;
-  symbol: string;
-  side: "BUY" | "SELL";
-  quantity: number;
-  executedPrice: number;
-  totalValue: number;
-  pnl: number;
-  status: "COMPLETED" | "CANCELLED" | "FAILED";
-  executedAt: string;
-}
-
-const mockHistory: HistoricalTrade[] = [
-  {
-    id: "1",
-    symbol: "TSLA",
-    side: "BUY",
-    quantity: 50,
-    executedPrice: 242.3,
-    totalValue: 12115,
-    pnl: 340,
-    status: "COMPLETED",
-    executedAt: "2024-11-30 14:22",
-  },
-  {
-    id: "2",
-    symbol: "GOOGL",
-    side: "SELL",
-    quantity: 30,
-    executedPrice: 139.5,
-    totalValue: 4185,
-    pnl: -125,
-    status: "COMPLETED",
-    executedAt: "2024-11-30 11:45",
-  },
-  {
-    id: "3",
-    symbol: "META",
-    side: "BUY",
-    quantity: 100,
-    executedPrice: 418.75,
-    totalValue: 41875,
-    pnl: 0,
-    status: "CANCELLED",
-    executedAt: "2024-11-29 09:30",
-  },
-  {
-    id: "4",
-    symbol: "NFLX",
-    side: "SELL",
-    quantity: 25,
-    executedPrice: 280.6,
-    totalValue: 7015,
-    pnl: 215,
-    status: "COMPLETED",
-    executedAt: "2024-11-29 16:00",
-  },
-  {
-    id: "5",
-    symbol: "AMZN",
-    side: "BUY",
-    quantity: 75,
-    executedPrice: 195.2,
-    totalValue: 14640,
-    pnl: 0,
-    status: "FAILED",
-    executedAt: "2024-11-28 10:15",
-  },
-];
+import type { HistoricalTrade } from "@/types/historicalTrade";
+import { mockHistory } from "@/types/mockData";
 
 interface EditOrderModalProps {
   trade: HistoricalTrade | null;
@@ -237,9 +163,11 @@ export default function Orders() {
 
   const stats = {
     total: trades.length,
-    completed: trades.filter((t) => t.status === "COMPLETED").length,
+    successful: trades.filter((t) => t.status === "SUCCESSFUL").length,
     cancelled: trades.filter((t) => t.status === "CANCELLED").length,
     failed: trades.filter((t) => t.status === "FAILED").length,
+    open: trades.filter((t)=> t.status === "OPEN").length,
+    filled: trades.filter((t)=> t.status === "FILLED").length
   };
 
   const handleCancelTrade = (id: string) => {
@@ -278,9 +206,9 @@ export default function Orders() {
         </Card>
         <Card>
           <CardContent className="pt-6">
-            <p className="text-sm text-muted-foreground">Completed</p>
+            <p className="text-sm text-muted-foreground">Successful</p>
             <p className="text-2xl font-bold text-green-600">
-              {stats.completed}
+              {stats.successful}
             </p>
           </CardContent>
         </Card>
@@ -314,7 +242,9 @@ export default function Orders() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="COMPLETED">Completed</SelectItem>
+            <SelectItem value="OPEN">Open</SelectItem>
+            <SelectItem value="SUCCESSFUL">Successful</SelectItem>
+            <SelectItem value="FILLED">Filled</SelectItem>
             <SelectItem value="CANCELLED">Cancelled</SelectItem>
             <SelectItem value="FAILED">Failed</SelectItem>
           </SelectContent>
@@ -379,7 +309,7 @@ export default function Orders() {
                   <td className="px-6 py-3">
                     <Badge
                       variant={
-                        trade.status === "COMPLETED"
+                        trade.status === "SUCCESSFUL"
                           ? "secondary"
                           : trade.status === "CANCELLED"
                             ? "outline"
