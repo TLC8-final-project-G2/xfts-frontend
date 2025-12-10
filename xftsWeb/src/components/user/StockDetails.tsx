@@ -8,6 +8,8 @@ import {
 } from "lucide-react";
 import MarketHistory from "../MarketHistory";
 import type { StockDetailsProps } from "@/types/stockDetailsProps";
+import { mockHistory } from "@/types/mockData";
+import type { HistoricalTrade } from "@/types/historicalTrade";
 
 const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
   const [timeframe, setTimeframe] = useState("1W");
@@ -32,23 +34,8 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
     avgVol: "52.1M",
   };
 
-  const handleOrder = (orderType: string) => {
-    if (orderType === "buy"){
-      handleBuy();
-    } else {
-      handleSell();
-    }
-
-  };
-
-  const handleSell = () =>{
-    console.log("order sold: ", orderMethod)
-
-  };
-
-  const handleBuy = () => {
-    console.log("order bought: ", orderMethod)
-
+  const handleOrder = (orderDetails: HistoricalTrade) => {
+    mockHistory.push(orderDetails)
   };
 
   const isFormValid = quantity.trim() &&  (orderMethod === 'market' || (orderMethod === 'limit' && limitPrice.trim()));
@@ -334,7 +321,17 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
           </div>
 
           {/* Action Button */}
-          <button className={`w-full ${isFormValid ? "bg-gray-900 hover:bg-black" : "bg-gray-300 cursor-not-allowed text-gray-500"} text-white text-sm font-medium py-2.5 rounded-lg shadow-sm hover:shadow transition-all duration-200 flex items-center justify-center gap-2`} disabled = {!isFormValid} onClick={() => handleOrder(orderType)}>
+          <button className={`w-full ${isFormValid ? "bg-gray-900 hover:bg-black" : "bg-gray-300 cursor-not-allowed text-gray-500"} text-white text-sm font-medium py-2.5 rounded-lg shadow-sm hover:shadow transition-all duration-200 flex items-center justify-center gap-2`} disabled = {!isFormValid} onClick={() => handleOrder({
+            id: String(mockHistory.length),
+            symbol: stock.symbol,
+            side: orderType === "buy" ? 'BUY' : 'SELL',
+            quantity: Number(quantity),
+            executedPrice: orderMethod === 'limit' ? Number(limitPrice) : Number(stock.price.toFixed(2)),
+            totalValue: Number(estimatedCost),
+            pnl: 50,
+            status: "OPEN",
+            executedAt: String(Date.now())
+          })}>
             <span>
               {orderType === "buy" ? "Buy" : "Sell"} {stock.symbol}
             </span>

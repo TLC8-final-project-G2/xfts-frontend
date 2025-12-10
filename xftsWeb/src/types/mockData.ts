@@ -39,7 +39,7 @@ export const mockHistory: HistoricalTrade[] = [
     status: "OPEN",
     executedAt: "2024-11-30 14:22",
   },
-  {
+  {              
     id: "2",
     symbol: "GOOGL",
     side: "SELL",
