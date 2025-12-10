@@ -6,6 +6,7 @@ import {
   ArrowDownRight,
   ChevronDown,
 } from "lucide-react";
+import MarketHistory from "../MarketHistory";
 
 interface StockDetailsProps {
   stock: {
@@ -144,125 +145,50 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
             </div>
 
             {/* Main Chart Visual */}
-            <div className="w-full h-80 bg-white rounded-xl border border-gray-200 p-4 mb-8 relative overflow-hidden shadow-sm">
-              <svg
-                className="w-full h-full"
-                preserveAspectRatio="none"
-                viewBox="0 0 1000 300"
-              >
-                <defs>
-                  <linearGradient
-                    id="chartGradient"
-                    x1="0"
-                    x2="0"
-                    y1="0"
-                    y2="1"
-                  >
-                    <stop
-                      offset="0%"
-                      stopColor="#10b981"
-                      stopOpacity="0.1"
-                    ></stop>
-                    <stop
-                      offset="100%"
-                      stopColor="#10b981"
-                      stopOpacity="0"
-                    ></stop>
-                  </linearGradient>
-                </defs>
-                <line
-                  x1="0"
-                  y1="75"
-                  x2="1000"
-                  y2="75"
-                  stroke="#f3f4f6"
-                  strokeWidth="1"
-                ></line>
-                <line
-                  x1="0"
-                  y1="150"
-                  x2="1000"
-                  y2="150"
-                  stroke="#f3f4f6"
-                  strokeWidth="1"
-                ></line>
-                <line
-                  x1="0"
-                  y1="225"
-                  x2="1000"
-                  y2="225"
-                  stroke="#f3f4f6"
-                  strokeWidth="1"
-                ></line>
-                <path
-                  d="M0,250 C100,240 150,260 250,200 C350,140 400,180 500,150 C600,120 700,160 800,100 C850,70 950,90 1000,50 V300 H0 Z"
-                  fill="url(#chartGradient)"
-                ></path>
-                <path
-                  d="M0,250 C100,240 150,260 250,200 C350,140 400,180 500,150 C600,120 700,160 800,100 C850,70 950,90 1000,50"
-                  fill="none"
-                  stroke="#10b981"
-                  strokeWidth="2"
-                ></path>
-              </svg>
-              <div className="absolute top-[50px] right-[20%] flex flex-col items-center pointer-events-none">
-                <div className="w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-white shadow-sm mb-1"></div>
-                <div className="bg-gray-900 text-white text-[10px] px-2 py-1 rounded shadow-lg font-medium">
-                  ${stock.price.toFixed(2)}
-                </div>
-              </div>
-            </div>
+            <MarketHistory product = {stock.symbol} />
+      
 
             {/* Stats Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 mb-8">
-              <div className="space-y-1">
-                <p className="text-xs text-gray-500 font-medium">Market Cap</p>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 my-8">
+              <div className="space-y-1 ">
+                <p className="text-xs text-gray-500 font-medium">Bid Price</p>
                 <p className="text-sm font-medium text-gray-900">
                   {mockStats.marketCap}
                 </p>
               </div>
               <div className="space-y-1">
-                <p className="text-xs text-gray-500 font-medium">Vol (24h)</p>
+                <p className="text-xs text-gray-500 font-medium">Sell Limit</p>
                 <p className="text-sm font-medium text-gray-900">
                   {mockStats.volume24h}
                 </p>
               </div>
               <div className="space-y-1">
-                <p className="text-xs text-gray-500 font-medium">Open Price</p>
+                <p className="text-xs text-gray-500 font-medium">Max Price Shift</p>
                 <p className="text-sm font-medium text-gray-900">
                   {mockStats.openPrice}
                 </p>
               </div>
               <div className="space-y-1">
-                <p className="text-xs text-gray-500 font-medium">P/E Ratio</p>
+                <p className="text-xs text-gray-500 font-medium">Last Traded Price</p>
                 <p className="text-sm font-medium text-gray-900">
                   {mockStats.peRatio}
                 </p>
               </div>
               <div className="space-y-1">
-                <p className="text-xs text-gray-500 font-medium">52 Wk High</p>
+                <p className="text-xs text-gray-500 font-medium">Buy Limit</p>
                 <p className="text-sm font-medium text-gray-900">
                   {mockStats.high52w}
                 </p>
               </div>
               <div className="space-y-1">
-                <p className="text-xs text-gray-500 font-medium">52 Wk Low</p>
+                <p className="text-xs text-gray-500 font-medium">Ask Price</p>
                 <p className="text-sm font-medium text-gray-900">
                   {mockStats.low52w}
                 </p>
               </div>
-              <div className="space-y-1">
-                <p className="text-xs text-gray-500 font-medium">Div Yield</p>
-                <p className="text-sm font-medium text-gray-900">
-                  {mockStats.divYield}
-                </p>
-              </div>
-              <div className="space-y-1">
-                <p className="text-xs text-gray-500 font-medium">Avg Vol</p>
-                <p className="text-sm font-medium text-gray-900">
-                  {mockStats.avgVol}
-                </p>
-              </div>
+         
+          
             </div>
 
             <div className="h-10"></div>
