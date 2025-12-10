@@ -7,6 +7,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { useState } from "react";
 
 export function NavMain({
   items,
@@ -19,6 +20,7 @@ export function NavMain({
   }[];
   onItemClick?: (url: string) => void;
 }) {
+  const [currentView, setCurrentView] = useState("");
   return (
     <SidebarGroup>
       <SidebarGroupContent className="flex flex-col gap-2">
@@ -27,7 +29,8 @@ export function NavMain({
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton
                 tooltip={item.title}
-                onClick={() => onItemClick?.(item.url)}
+                onClick={() => {onItemClick?.(item.url); setCurrentView(item.title)}}
+                className={`${currentView === item.title ? "bg-gray-200": ""}`}
               >
                 {item.icon && <item.icon />}
                 <span>{item.title}</span>

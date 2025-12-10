@@ -37,102 +37,10 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 
-interface Portfolio {
-  id: string;
-  name: string;
-  value: number;
-  dayChange: number;
-  dayChangePercent: number;
-  assets: number;
-  performance: Array<{ date: string; value: number }>;
-}
-
-interface AssetHolding {
-  symbol: string;
-  name: string;
-  quantity: string;
-  price: number;
-  balance: number;
-  return: number;
-  color: string;
-  change: number;
-}
-
-const mockPortfolios: Portfolio[] = [
-  {
-    id: "1",
-    name: "Growth Portfolio",
-    value: 125430,
-    dayChange: 2150,
-    dayChangePercent: 1.74,
-    assets: 12,
-    performance: [
-      { date: "Mon", value: 120000 },
-      { date: "Tue", value: 122000 },
-      { date: "Wed", value: 121500 },
-      { date: "Thu", value: 124000 },
-      { date: "Fri", value: 125430 },
-    ],
-  },
-  {
-    id: "2",
-    name: "Conservative Portfolio",
-    value: 89200,
-    dayChange: -340,
-    dayChangePercent: -0.38,
-    assets: 8,
-    performance: [
-      { date: "Mon", value: 89500 },
-      { date: "Tue", value: 89300 },
-      { date: "Wed", value: 89400 },
-      { date: "Thu", value: 89100 },
-      { date: "Fri", value: 89200 },
-    ],
-  },
-];
-
-const mockAssets: AssetHolding[] = [
-  {
-    symbol: "AAPL",
-    name: "Apple Inc.",
-    quantity: "25 Shares",
-    price: 182.45,
-    balance: 4561.25,
-    return: 842.1,
-    color: "bg-black",
-    change: 1.25,
-  },
-  {
-    symbol: "TSLA",
-    name: "Tesla",
-    quantity: "10 Shares",
-    price: 245.1,
-    balance: 2451.0,
-    return: -120.4,
-    color: "bg-blue-600",
-    change: -0.82,
-  },
-  {
-    symbol: "BTC",
-    name: "Bitcoin",
-    quantity: "0.25 Coins",
-    price: 42105,
-    balance: 10526.25,
-    return: 3105.0,
-    color: "bg-orange-500",
-    change: 2.4,
-  },
-  {
-    symbol: "NVDA",
-    name: "NVIDIA",
-    quantity: "15 Shares",
-    price: 485.0,
-    balance: 7275.0,
-    return: 1450.2,
-    color: "bg-green-600",
-    change: 0.5,
-  },
-];
+import type { Portfolio } from "@/types/portfolio";
+import type { AssetHolding } from "@/types/assetHolding";
+import { mockPortfolios } from "@/types/mockData";
+import {mockAssets} from "@/types/mockData"
 
 interface PortfolioDetailsProps {
   portfolio: Portfolio;
@@ -527,6 +435,7 @@ export default function Portfolios() {
   const [selectedPortfolio, setSelectedPortfolio] = useState<Portfolio | null>(
     null
   );
+
 
   const handleCreatePortfolio = () => {
     if (newPortfolioName.trim()) {

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-// import { SiteHeader } from "@/components/site-header";
 import EnhancedDashboard from "./EnhancedDashboard";
 import Test from "./Markets";
 import Orders from "./Orders";
