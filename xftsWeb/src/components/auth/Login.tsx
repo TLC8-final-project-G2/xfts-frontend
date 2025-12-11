@@ -1,4 +1,3 @@
-// import React from 'react'
 import { ChartCandlestick } from "lucide-react"
 import { LoginForm } from "@/components/login-form"
 

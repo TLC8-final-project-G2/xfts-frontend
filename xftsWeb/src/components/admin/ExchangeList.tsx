@@ -1,7 +1,6 @@
 import type { Exchange } from "@/types/exchange";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-// import { ToggleRight, ToggleLeft } from "lucide-react";
 import { useState } from "react";
 import { Label } from "../ui/label";
 import { mockExchanges } from "@/types/mockData";
@@ -22,7 +21,7 @@ export default function ExchangeList(){
 
     return (
         <div>
-            <Card className="">
+            <Card className="w-full">
                 <CardTitle className="font-bold text-2xl text-foreground pl-6">Exchanges</CardTitle>
                 <CardContent>
                     <div className="space-y-4">

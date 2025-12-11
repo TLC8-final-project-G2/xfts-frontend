@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -7,31 +6,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-import {
-  TrendingUp,
-  TrendingDown,
-  Eye,
-  EyeOff,
-  ArrowUpRight,
-  ArrowDownRight,
-} from "lucide-react";
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
 import ExchangeList from "./ExchangeList";
-
-interface WatchlistItem {
-  symbol: string;
-  price: number;
-  change: number;
-  changePercent: number;
-}
+import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import { mockCustomers } from "@/types/mockData";
 
 interface RecentOrder {
   id: string;
@@ -43,34 +21,6 @@ interface RecentOrder {
   status: "OPEN" | "FILLED" | "CANCELLED";
 }
 
-const portfolioData = {
-  totalValue: 42593,
-  dayChange: 1245.32,
-  dayChangePercent: 3.02,
-  weekChange: 2150,
-};
-
-const chartData = [
-  { date: "Mon", value: 40000 },
-  { date: "Tue", value: 41200 },
-  { date: "Wed", value: 40800 },
-  { date: "Thu", value: 41500 },
-  { date: "Fri", value: 42100 },
-  { date: "Sat", value: 42593 },
-];
-
-// const allocationData = [
-//   { name: "Stocks", value: 45, color: "#3b82f6" },
-//   { name: "Crypto", value: 30, color: "#f97316" },
-//   { name: "Bonds", value: 15, color: "#10b981" },
-//   { name: "Cash", value: 10, color: "#6b7280" },
-// ];
-
-const watchlist: WatchlistItem[] = [
-  { symbol: "AAPL", price: 182.45, change: 2.15, changePercent: 1.2 },
-  { symbol: "TSLA", price: 245.1, change: -1.85, changePercent: -0.75 },
-  { symbol: "NVDA", price: 485.0, change: 3.2, changePercent: 0.66 },
-];
 
 const recentOrders: RecentOrder[] = [
   {
@@ -100,10 +50,33 @@ const recentOrders: RecentOrder[] = [
     date: "2 days ago",
     status: "OPEN",
   },
+  {
+    id: "4",
+    symbol: "TSLA",
+    type: "BUY",
+    quantity: 5,
+    price: 245.1,
+    date: "Yesterday",
+    status: "FILLED",
+  },
+  {
+    id: "5",
+    symbol: "BTC",
+    type: "SELL",
+    quantity: 0.5,
+    price: 42105,
+    date: "2 days ago",
+    status: "OPEN",
+  },
 ];
 
+
 export default function EnhancedDashboard() {
-  const [showBalance, setShowBalance] = useState(true);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    document.title = "Admin Dashboard - XFTS";
+  }, []);
 
   return (
     <div className="space-y-6 p-6">
@@ -111,210 +84,45 @@ export default function EnhancedDashboard() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-foreground">Admin Dashboard</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Welcome back! Here's your investment overview
+          <p className="text-sm text-muted-foreground mt-3">
+            Welcome back! Here's your system overview
           </p>
         </div>
 
       </div>
 
-      {/* Portfolio Overview Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* Total Balance */}
+      
+
+      <div className="grid gap-4 md:grid-cols-3">
         <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Total Balance</CardTitle>
-            <CardDescription>Current portfolio value</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-bold">
-                  {showBalance
-                    ? `$${portfolioData.totalValue.toLocaleString()}`
-                    : "••••••"}
-                </span>
-              </div>
-              <button
-                onClick={() => setShowBalance(!showBalance)}
-                className="text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {showBalance ? (
-                  <Eye className="w-4 h-4" />
-                ) : (
-                  <EyeOff className="w-4 h-4" />
-                )}
-              </button>
-            </div>
-            <div className="flex items-center gap-2">
-              {portfolioData.dayChange >= 0 ? (
-                <>
-                  <ArrowUpRight className="w-4 h-4 text-emerald-600" />
-                  <span className="text-sm text-emerald-600 font-medium">
-                    +${portfolioData.dayChange.toLocaleString()} (
-                    {portfolioData.dayChangePercent}%)
-                  </span>
-                </>
-              ) : (
-                <>
-                  <ArrowDownRight className="w-4 h-4 text-rose-600" />
-                  <span className="text-sm text-rose-600 font-medium">
-                    -${Math.abs(portfolioData.dayChange).toLocaleString()} (
-                    {portfolioData.dayChangePercent}%)
-                  </span>
-                </>
-              )}
-              <span className="text-xs text-muted-foreground">Today</span>
-            </div>
+          <CardContent className="space-y-2">
+            <p className="text-2xl font-bold text-slate-800">5</p>
+            <p className="text-sm  text-muted-foreground">Total Trades</p>
           </CardContent>
         </Card>
-
-        {/* Week Performance */}
         <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">
-              Week Performance
-            </CardTitle>
-            <CardDescription>7-day change</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="text-3xl font-bold text-emerald-600">
-              +${portfolioData.weekChange.toLocaleString()}
-            </div>
-            <div className="text-xs text-muted-foreground">
-              Average daily gain: ${(portfolioData.weekChange / 7).toFixed(2)}
-            </div>
+          <CardContent className="space-y-2">
+            <p className="text-2xl font-bold text-blue-600">45</p>
+            <p className="text-sm text-muted-foreground">Active Customers</p>
           </CardContent>
         </Card>
-
-        {/* Buying Power */}
         <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Buying Power</CardTitle>
-            <CardDescription>Available to trade</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="text-3xl font-bold">$12,450.00</div>
-            <div className="w-full bg-muted rounded-full h-2">
-              <div className="bg-primary rounded-full h-2 w-3/4"></div>
-            </div>
-            <div className="text-xs text-muted-foreground">
-              75% of total capital
-            </div>
+          <CardContent className="space-y-2">
+            <p className="text-2xl font-bold text-green-600">$4.2M</p>
+            <p className="text-sm text-muted-foreground">Volume(24h)</p>
           </CardContent>
         </Card>
       </div>
 
-      {/* Charts Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Portfolio Chart */}
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Portfolio Performance</CardTitle>
-            <CardDescription>Last 7 days</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="w-full h-80">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData}>
-                  <defs>
-                    <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
-                      <stop
-                        offset="5%"
-                        stopColor="var(--color-primary)"
-                        stopOpacity={0.3}
-                      />
-                      <stop
-                        offset="95%"
-                        stopColor="var(--color-primary)"
-                        stopOpacity={0}
-                      />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    stroke="var(--color-border)"
-                    vertical={false}
-                  />
-                  <XAxis
-                    dataKey="date"
-                    stroke="var(--color-muted-foreground)"
-                  />
-                  <YAxis stroke="var(--color-muted-foreground)" />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "var(--color-background)",
-                      border: "1px solid var(--color-border)",
-                    }}
-                    formatter={(value) => `$${value.toLocaleString()}`}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="value"
-                    stroke="var(--color-primary)"
-                    fillOpacity={1}
-                    fill="url(#colorValue)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-
-        <ExchangeList/>
-      </div>
-
-      {/* Watchlist and Recent Orders */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Watchlist */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Watchlist</CardTitle>
-            <CardDescription>Your tracked assets</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {watchlist.map((item) => (
-                <div
-                  key={item.symbol}
-                  className="flex items-center justify-between p-3 rounded-lg border border-border hover:bg-muted/50 transition-colors cursor-pointer"
-                >
-                  <div>
-                    <div className="font-semibold text-sm">{item.symbol}</div>
-                    <div className="text-xs text-muted-foreground">
-                      ${item.price.toFixed(2)}
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div
-                      className={`text-sm font-medium flex items-center justify-end gap-1 ${
-                        item.change >= 0 ? "text-emerald-600" : "text-rose-600"
-                      }`}
-                    >
-                      {item.change >= 0 ? (
-                        <TrendingUp className="w-3 h-3" />
-                      ) : (
-                        <TrendingDown className="w-3 h-3" />
-                      )}
-                      {item.changePercent >= 0 ? "+" : ""}
-                      {item.changePercent}%
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      {item.change >= 0 ? "+" : ""}
-                      {item.change}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
 
         {/* Recent Orders */}
         <Card>
           <CardHeader>
-            <CardTitle>Recent Orders</CardTitle>
-            <CardDescription>Your latest transactions</CardDescription>
+            <CardTitle className="flex items-center justify-between">
+              <p>Recent Orders</p>
+              <p className="text-sm text-blue-700 font-normal" onClick={()=> navigate('/admin-trades')}>View All</p>
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
@@ -361,7 +169,46 @@ export default function EnhancedDashboard() {
             </div>
           </CardContent>
         </Card>
+        {/* Charts Section */}
+        <div className="space-y-6">
+          <ExchangeList/>
+          {/* Portfolio Chart */}
+          <Card className="lg:col-span-2">
+            <CardHeader className="flex items-center justify-between">
+              <CardTitle>Top Customers</CardTitle>
+              <CardDescription className="text-blue-700" onClick={()=>navigate('/admin-customers')}>View All</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {
+                mockCustomers.slice(0,3).map((customer) => (
+                  <div key={customer.id} className="flex items-center justify-between p-3 rounded-lg border border-border hover:bg-muted/50 transition-colors mb-2">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-semibold ${
+                          customer.isActive ? "bg-emerald-600" : "bg-gray-600"
+                        }`}
+                      >
+                        {customer.name.split(" ")[0][0]} {customer.name.split(" ")[1][0]}
+                      </div>
+                      <div>
+                        <div className="font-semibold text-sm">
+                          {customer.name}
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                          {customer.isActive ? "Active" : "Inactive"}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              }
+            </CardContent>
+          </Card>
+
+        </div>
       </div>
+
+
     </div>
   );
 }

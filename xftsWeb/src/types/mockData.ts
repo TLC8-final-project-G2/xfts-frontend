@@ -3,6 +3,7 @@ import type { HistoricalTrade } from "./historicalTrade";
 import type { Portfolio } from "./portfolio";
 import type { AssetHolding } from "./assetHolding";
 import type { Exchange } from "./exchange";
+import type { Customer } from "./customer";
 
 export const mockWatchlist: WatchlistItem[] = [
   {
@@ -164,17 +165,49 @@ export const mockAssets: AssetHolding[] = [
 
 export const mockExchanges: Exchange[] = [
         
-        { 
-          id: 1, 
-          name: "Binance",
-          time: 12, 
-          isActive: true 
-        },
-        { 
-          id: 2, 
-          name: "Bitfinex", 
-          time: 8,
-          isActive: false 
-        },
-    
-    ]
+  { 
+    id: 1, 
+    name: "Binance",
+    time: 12, 
+    isActive: true 
+  },
+  { 
+    id: 2, 
+    name: "Bitfinex", 
+    time: 8,
+    isActive: false 
+  },
+]
+
+export const mockCustomers: Customer[] = [
+  {
+    id: 1,
+    name: "John Doe",
+    email: "john.doe@example.com",
+    isActive: true
+  },
+  {
+    id: 2,
+    name: "Jane Smith",
+    email: "jane.smith@example.com",
+    isActive: false
+  },
+  {
+    id: 3,
+    name: "Alice Johnson",
+    email: "alice.johnson@example.com",
+    isActive: true
+  },
+  {
+    id: 4,
+    name: "Bob Brown",
+    email: "bob.brown@example.com",
+    isActive: true
+  },
+  {
+    id: 5,
+    name: "Charlie Davis",
+    email: "charlie.davis@example.com",
+    isActive: false
+  }
+];
