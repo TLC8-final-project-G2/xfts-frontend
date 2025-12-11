@@ -48,7 +48,7 @@ const data = {
     },
     {
       title: "Admin-Exchange",
-      url: "admin-exchange",
+      url: "exchanges",
       icon: IconFolder,
     },
   ],

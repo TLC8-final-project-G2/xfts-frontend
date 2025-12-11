@@ -1,8 +1,8 @@
 import type { Exchange } from "@/types/exchange";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { ToggleRight, ToggleLeft } from "lucide-react";
-import { useState } from "react";
+// import { ToggleRight, ToggleLeft } from "lucide-react";
+// import { useState } from "react";
 import { Label } from "../ui/label";
 
 
@@ -21,8 +21,8 @@ export default function ExchangeList(){
         }
     ]
 
-    const [selectedExchange, setSelectedExchange] = useState<Exchange>()
-    const [activeExchange, setActiveExchange] = useState()
+    // const [selectedExchange, setSelectedExchange] = useState<Exchange>()
+    // const [activeExchange, setActiveExchange] = useState()
     return (
         <div>
             
