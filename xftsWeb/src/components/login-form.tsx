@@ -14,8 +14,13 @@ export function LoginForm({
   ...props
 }: React.ComponentProps<"form">) {
   const navigate = useNavigate();
+  const admin = true;
 
   function handleLogin(): void {
+    if (admin) {
+      navigate('/admin-dashboard')
+      return
+    }
     navigate('/dashboard')
   }
 

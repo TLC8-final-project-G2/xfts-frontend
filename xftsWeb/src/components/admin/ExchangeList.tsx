@@ -1,44 +1,49 @@
 import type { Exchange } from "@/types/exchange";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 // import { ToggleRight, ToggleLeft } from "lucide-react";
-// import { useState } from "react";
+import { useState } from "react";
 import { Label } from "../ui/label";
+import { mockExchanges } from "@/types/mockData";
 
 
 
 export default function ExchangeList(){
-    const mockExchanges: Exchange[] = [
-        {
-            id:1,
-            name: "Exchange 1",
-            isActive: true
-        },
-        {
-            id:2,
-            name: "Exchange 2",
-            isActive: false
-        }
-    ]
+    const [exchanges, setExchanges] = useState<Exchange[]>(mockExchanges);
 
-    // const [selectedExchange, setSelectedExchange] = useState<Exchange>()
-    // const [activeExchange, setActiveExchange] = useState()
+    const handleToggle = (id: number) => {
+        console.log(`Toggled exchange with id: ${id}`);
+        setExchanges(prev =>
+            prev.map(exchange =>
+                exchange.id === id ? { ...exchange, isActive: !exchange.isActive } : exchange
+            )
+        );
+    }
+
     return (
         <div>
-            
-            <h3 className="text-3xl font-bold text-foreground">Exchanges</h3>
-
-            <Card className="w-fit">
+            <Card className="">
+                <CardTitle className="font-bold text-2xl text-foreground pl-6">Exchanges</CardTitle>
                 <CardContent>
                     <div className="space-y-4">
                         {
-                            mockExchanges.map(exchange => {
+                            exchanges.map(exchange => {
+
                                 return(
+                                    
+                                    <div key={exchange.id} className="flex items-center space-x-4">
+                                        <div className="flex justify-between w-full items-center">
+                                            <div className="flex space-x-2">
 
-                                    <div className="flex items-center space-x-4">
+                                                <span className="bg-amber-300 w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold">{exchange.name[0]}</span>
+                                                <div className="">
 
-                                        <Label>{exchange.name}</Label>
-                                        <Switch checked={exchange.isActive} onCheckedChange={() => exchange.isActive = !exchange.isActive}/>
+                                                    <Label htmlFor={`switch-${exchange.id}`}>{exchange.name}</Label>
+                                                    <p className="text-xs text-gray-500">{exchange.time} ms</p>
+                                                    </div>
+                                            </div>
+                                            <Switch id={`switch-${exchange.id}`} checked={exchange.isActive} onCheckedChange={() => handleToggle(exchange.id)}/>
+                                        </div>
 
                                     </div>
                                 )
