@@ -12,14 +12,14 @@ import { mockHistory } from "@/types/mockData";
 import type { HistoricalTrade } from "@/types/historicalTrade";
 import type { ProductProps } from "@/types/productProps";
 ;
-
+import { logos, product_names } from "@/types/stockDetails";
 
 const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
   const [timeframe, setTimeframe] = useState("1W");
   const [orderType, setOrderType] = useState<string>("buy");
   const [orderMethod, setOrderMethod] = useState<"limit" | "market">("limit");
   const [limitPrice, setLimitPrice] = useState(product.bid_price.toString());
-  const [quantity, setQuantity] = useState("1");
+  const [quantity, setQuantity] = useState("1") ;
 
   const priceForCalculation =
     orderMethod === "market" ? product.bid_price : parseFloat(limitPrice);
@@ -87,7 +87,8 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
                   <div
                     className={` w-10 h-10 rounded-xl flex items-center justify-center font-bold text-lg text-white`}
                   >
-                    {product.ticker[0]}
+                    <img src={logos[product.ticker]}  alt="Company Logos" />
+                    
                   </div>
                   <div>
                     <h1 className="text-base font-semibold text-gray-900">
@@ -100,7 +101,7 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
                 </div>
                 <div className="mt-4 flex items-baseline gap-3">
                   <span className="text-3xl font-medium tracking-tight text-gray-900">
-                    ${product.bid_price.toFixed(2)}
+                    ${product.ask_price.toFixed(2)}
                   </span>
                   <span
                     className={`text-sm font-medium flex items-center gap-0.5 ${
