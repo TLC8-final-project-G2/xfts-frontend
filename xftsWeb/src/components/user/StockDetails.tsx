@@ -13,7 +13,7 @@ import type { HistoricalTrade } from "@/types/historicalTrade";
 import { useNavigate } from "react-router-dom";
 import type { ProductProps } from "@/types/productProps";
 ;
-import { logos, product_names } from "@/types/stockDetails";
+import { logos} from "@/types/stockDetails";
 
 const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
   const [timeframe, setTimeframe] = useState("1W");
@@ -21,11 +21,13 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
   const [orderMethod, setOrderMethod] = useState<"limit" | "market">("limit");
   const [limitPrice, setLimitPrice] = useState(product.bid_price.toString());
   const [quantity, setQuantity] = useState("1") ;
+  const navigate = useNavigate();
 
   const priceForCalculation = orderMethod === "market" ? product.bid_price : parseFloat(limitPrice);
   const estimatedCost = (priceForCalculation * parseInt(quantity) || 0).toFixed(2);
   const buyingPower = "12,450.00";
 
+  
 
   const handleOrder = (orderDetails: HistoricalTrade) => {
     mockHistory.push(orderDetails)

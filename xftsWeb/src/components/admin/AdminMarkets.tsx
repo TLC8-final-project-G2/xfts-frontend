@@ -1,23 +1,51 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TrendingUp, TrendingDown } from "lucide-react";
 import StockDetails from "../user/StockDetails";
-import type { WatchlistItem } from "@/types/watchlistItem";
-import { mockWatchlist } from "@/types/mockData";
+import { logos, product_names } from "@/types/stockDetails";
+import { Loader2 } from "lucide-react";
+
+export interface productDTO {
+  ask_price: number;
+  buy_limit: number;
+  ticker: string;
+  bid_price: number;
+  max_price_shift: number;
+  sell_limit: number;
+  last_traded_price: number;
+}
 
 const Markets = () => {
-  const [watchlist] = useState<WatchlistItem[]>(mockWatchlist);
-  const [selectedStock, setSelectedStock] = useState<WatchlistItem | null>(
-    null
-  );
+  const [product, setProduct] = useState<productDTO[]>([]);
+  const [selectedStock, setSelectedStock] = useState<productDTO | null>(null);
+    const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const res = await fetch("/api/market/product/all");
+        const json = await res.json();
+
+        setProduct(json);
+        console.log(product);
+      } catch (error) {
+        console.error("Error fetching chart:", error);
+      }
+      finally{
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
 
   if (selectedStock) {
     return (
       <StockDetails
-        stock={selectedStock}
+        product={selectedStock}
         onBack={() => setSelectedStock(null)}
       />
     );
   }
+
 
   return (
     <div className="mt-8 px-4 lg:px-8">
@@ -30,45 +58,53 @@ const Markets = () => {
   
       </div>
       <div className="space-y-1">
-        {watchlist.map((item) => (
+         {
+
+      loading ? (<Loader2 className="size-10 animate-spin text-gray-500" />): (
+      <div className="space-y-1">
+        
+        { product.map((item) => (
           <button
             type="button"
-            key={item.symbol}
+            key={item.ticker}
             onClick={() => setSelectedStock(item)}
             className="w-full flex items-center justify-between px-3 py-2 hover:bg-gray-50 rounded-md group transition-all cursor-pointer"
           >
             <div className="flex items-center gap-3">
-              <div
-                className={`${item.color} w-10 h-10 rounded-full text-white flex items-center justify-center text-[10px] font-medium`}
-              >
-                {item.symbol[0]}
-              </div>
+              <img
+                src={logos[item.ticker]}
+                alt="Company logos"
+                className=" object-contain size-8 rounded-xs"
+              />
+
               <div className="text-left">
                 <div className="text-sm font-medium text-gray-900">
-                  {item.symbol}
+                  {item.ticker}
                 </div>
-                <div className="text-[10px] text-gray-500">{item.name}</div>
+                <div className="text-[10px] text-gray-500">{product_names[item.ticker]}</div>
               </div>
             </div>
             <div className="text-right">
-              <div className="text-xs font-medium text-gray-900">
-                {typeof item.price === "number" && item.price > 1000
-                  ? item.price.toLocaleString()
-                  : item.price}
+              <div className="text-md font-medium text-gray-900">
+                ${item.ask_price.toFixed(2)}
               </div>
               <div
-                className={`text-[10px] font-medium flex items-center justify-end gap-1 ${item.change >= 0 ? "text-emerald-600" : "text-rose-600"}`}
+                className={`text-[12px] font-medium flex items-center justify-end gap-1 ${item.max_price_shift >= 0 ? "text-emerald-600" : "text-rose-600"}`}
               >
-                {item.change >= 0 ? (
-                  <TrendingUp className="w-3 h-3" />
+                {item.max_price_shift >= 0 ? (
+                  <TrendingUp className="size-3" />
                 ) : (
-                  <TrendingDown className="w-3 h-3" />
+                  <TrendingDown className="size-3" />
                 )}
-                {Math.abs(item.change)}%
+                {Math.abs(item.max_price_shift)}%
+                
               </div>
             </div>
           </button>
         ))}
+          
+      </div>)
+}
       </div>
     </div>
   );
