@@ -10,6 +10,7 @@ import MarketHistory from "../MarketHistory";
 import type { StockDetailsProps } from "@/types/stockDetailsProps";
 import { mockHistory } from "@/types/mockData";
 import type { HistoricalTrade } from "@/types/historicalTrade";
+import { useNavigate } from "react-router-dom";
 
 const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
   const [timeframe, setTimeframe] = useState("1W");
@@ -34,9 +35,15 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
     avgVol: "52.1M",
   };
 
+  const navigate = useNavigate()
+
   const handleOrder = (orderDetails: HistoricalTrade) => {
+    console.log('initial stocks: ', mockHistory)
     mockHistory.push(orderDetails)
+    console.log("new stocks: ", mockHistory)
+    
     alert("Order added");
+    navigate('/orders');
   };
 
  const isFormValid = quantity.trim() &&  (orderMethod === 'market' || (orderMethod === 'limit' && limitPrice.trim())) && (Number(buyingPower.replace(/,/g, "")) >= Number(estimatedCost.replace(/,/g, "")));
