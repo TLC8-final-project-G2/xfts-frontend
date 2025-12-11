@@ -5,7 +5,7 @@ import type { WatchlistItem } from "@/types/watchlistItem";
 import { mockWatchlist } from "@/types/mockData";
 
 const Markets = () => {
-  const [watchlist, setWatchlist] = useState<WatchlistItem[]>(mockWatchlist);
+  const [watchlist] = useState<WatchlistItem[]>(mockWatchlist);
   const [selectedStock, setSelectedStock] = useState<WatchlistItem | null>(
     null
   );

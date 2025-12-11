@@ -47,11 +47,6 @@ const data = {
       url: "admin-markets",
       icon: IconFolder,
     },
-    // {
-    //   title: "Admin-Exchange",
-    //   url: "exchanges",
-    //   icon: IconFolder,
-    // },
   ],
 };
 

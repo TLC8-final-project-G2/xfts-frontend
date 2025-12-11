@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { TrendingUp, TrendingDown, Edit2, X } from "lucide-react";
+import { TrendingUp, TrendingDown, Eye, EyeOff, ArrowUpRight, ArrowDownRight } from "lucide-react";
 import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogFooter,} from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import type { HistoricalTrade } from "@/types/historicalTrade";
@@ -24,6 +24,15 @@ interface EditOrderModalProps {
   onClose: () => void;
   onSave: (id: string, updates: Partial<HistoricalTrade>) => void;
 }
+
+
+
+const portfolioData = {
+  totalValue: 42593,
+  dayChange: 1245.32,
+  dayChangePercent: 3.02,
+  weekChange: 2150,
+};
 
 function EditTradeModal({
   trade,
@@ -146,6 +155,7 @@ export default function Orders() {
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [filterSide, setFilterSide] = useState<string>("all");
   const [editingTradeId, setEditingTradeId] = useState<string | null>(null);
+  const [showBalance, setShowBalance] = useState(true);
 
   const editingTrade = editingTradeId
     ? trades.find((t) => t.id === editingTradeId) || null
@@ -161,26 +171,7 @@ export default function Orders() {
     return matchesSymbol && matchesStatus && matchesSide;
   });
 
-  const stats = {
-    total: trades.length,
-    successful: trades.filter((t) => t.status === "SUCCESSFUL").length,
-    cancelled: trades.filter((t) => t.status === "CANCELLED").length,
-    failed: trades.filter((t) => t.status === "FAILED").length,
-    open: trades.filter((t)=> t.status === "OPEN").length,
-    filled: trades.filter((t)=> t.status === "FILLED").length
-  };
 
-  const handleCancelTrade = (id: string) => {
-    if (confirm("Are you sure you want to cancel this trade?")) {
-      setTrades(
-        trades.map((t) =>
-          t.id === id && t.status !== "CANCELLED"
-            ? { ...t, status: "CANCELLED" as const }
-            : t
-        )
-      );
-    }
-  };
 
   const handleModifyTrade = (id: string, updates: Partial<HistoricalTrade>) => {
     setTrades(trades.map((t) => (t.id === id ? { ...t, ...updates } : t)));
@@ -191,35 +182,94 @@ export default function Orders() {
     <div className="space-y-6 p-6">
       <div>
         <h2 className="text-2xl font-bold text-foreground">Trade History</h2>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground mt-3">
           View all trading activity
         </p>
       </div>
 
-      {/* Stats */}
-      <div className="grid gap-4 md:grid-cols-4">
+      {/* Portfolio Overview Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Total Balance */}
         <Card>
-          <CardContent className="space-y-2">
-            <p className="text-2xl font-bold text-slate-800">{stats.total}</p>
-            <p className="text-sm  text-muted-foreground">Total Trades</p>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Total Balance</CardTitle>
+            <CardDescription>Current portfolio value</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-baseline gap-2">
+                <span className="text-3xl font-bold">
+                  {showBalance
+                    ? `$${portfolioData.totalValue.toLocaleString()}`
+                    : "••••••"}
+                </span>
+              </div>
+              <button
+                onClick={() => setShowBalance(!showBalance)}
+                className="text-muted-foreground hover:text-foreground transition-colors"
+              >
+                {showBalance ? (
+                  <Eye className="w-4 h-4" />
+                ) : (
+                  <EyeOff className="w-4 h-4" />
+                )}
+              </button>
+            </div>
+            <div className="flex items-center gap-2">
+              {portfolioData.dayChange >= 0 ? (
+                <>
+                  <ArrowUpRight className="w-4 h-4 text-emerald-600" />
+                  <span className="text-sm text-emerald-600 font-medium">
+                    +${portfolioData.dayChange.toLocaleString()} (
+                    {portfolioData.dayChangePercent}%)
+                  </span>
+                </>
+              ) : (
+                <>
+                  <ArrowDownRight className="w-4 h-4 text-rose-600" />
+                  <span className="text-sm text-rose-600 font-medium">
+                    -${Math.abs(portfolioData.dayChange).toLocaleString()} (
+                    {portfolioData.dayChangePercent}%)
+                  </span>
+                </>
+              )}
+              <span className="text-xs text-muted-foreground">Today</span>
+            </div>
           </CardContent>
         </Card>
+
+        {/* Week Performance */}
         <Card>
-          <CardContent className="space-y-2">
-            <p className="text-2xl font-bold text-blue-600">45</p>
-            <p className="text-sm text-muted-foreground">Active Customers</p>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">
+              Week Performance
+            </CardTitle>
+            <CardDescription>7-day change</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="text-3xl font-bold text-emerald-600">
+              +${portfolioData.weekChange.toLocaleString()}
+            </div>
+            <div className="text-xs text-muted-foreground">
+              Average daily gain: ${(portfolioData.weekChange / 7).toFixed(2)}
+            </div>
           </CardContent>
         </Card>
+
+        {/* Buying Power */}
         <Card>
-          <CardContent className="space-y-2">
-            <p className="text-2xl font-bold text-green-600">$4.2M</p>
-            <p className="text-sm text-muted-foreground">Volume(24h)</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="space-y-2">
-            <p className="text-2xl font-bold text-red-600">10ms</p>
-            <p className="text-sm text-muted-foreground">Avg. Latency</p>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Buying Power</CardTitle>
+            <CardDescription>Available to trade</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="text-3xl font-bold">$12,450.00</div>
+            <div className="w-full bg-muted rounded-full h-2">
+              <div className="bg-primary rounded-full h-2 w-3/4"></div>
+            </div>
+            <div className="text-xs text-muted-foreground">
+              75% of total capital
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -271,7 +321,7 @@ export default function Orders() {
                 <th className="px-6 py-3 text-left font-semibold">P&L</th>
                 <th className="px-6 py-3 text-left font-semibold">Status</th>
                 <th className="px-6 py-3 text-left font-semibold">Date</th>
-                <th className="px-6 py-3 text-center font-semibold">Actions</th>
+                <th className="px-6 py-3 text-center font-semibold">Customer</th>
               </tr>
             </thead>
             <tbody>
@@ -320,24 +370,7 @@ export default function Orders() {
                   </td>
                   <td className="px-6 py-3">
                     <div className="flex items-center justify-center gap-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setEditingTradeId(trade.id)}
-                        className="text-blue-600 hover:text-blue-700"
-                      >
-                        <Edit2 size={16} />
-                      </Button>
-                      {trade.status !== "CANCELLED" && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleCancelTrade(trade.id)}
-                          className="text-red-600 hover:text-red-700"
-                        >
-                          <X size={16} />
-                        </Button>
-                      )}
+                      John Doe
                     </div>
                   </td>
                 </tr>
