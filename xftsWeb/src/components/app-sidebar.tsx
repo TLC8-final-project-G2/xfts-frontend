@@ -46,11 +46,6 @@ const data = {
       url: "markets",
       icon: IconFolder,
     },
-    {
-      title: "Admin-Exchange",
-      url: "exchanges",
-      icon: IconFolder,
-    },
   ],
 };
 

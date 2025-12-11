@@ -2,6 +2,7 @@ import type { WatchlistItem } from "./watchlistItem";
 import type { HistoricalTrade } from "./historicalTrade";
 import type { Portfolio } from "./portfolio";
 import type { AssetHolding } from "./assetHolding";
+import type { Exchange } from "./exchange";
 
 export const mockWatchlist: WatchlistItem[] = [
   {
@@ -160,3 +161,20 @@ export const mockAssets: AssetHolding[] = [
     change: 0.5,
   },
 ];
+
+export const mockExchanges: Exchange[] = [
+        
+        { 
+          id: 1, 
+          name: "Binance",
+          time: 12, 
+          isActive: true 
+        },
+        { 
+          id: 2, 
+          name: "Bitfinex", 
+          time: 8,
+          isActive: false 
+        },
+    
+    ]

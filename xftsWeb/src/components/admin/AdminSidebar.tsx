@@ -22,45 +22,40 @@ import {
 
 const data = {
   user: {
-    name: "username",
-    email: "user@gmail.com",
+    name: "admin",
+    email: "admin@gmail.com",
 
   },
   navMain: [
     {
-      title: "Dashboard",
-      url: "dashboard",
+      title: "Overview",
+      url: "admin-dashboard",
       icon: IconDashboard,
     },
     {
-      title: "Orders",
-      url: "orders",
+      title: "Customers",
+      url: "admin-customers",
       icon: IconListDetails,
     },
     {
-      title: "Portfolios",
-      url: "portfolios",
+      title: "Trades",
+      url: "admin-trades",
       icon: IconChartBar,
     },
     {
-      title: "Markets",
-      url: "markets",
+      title: "Market",
+      url: "admin-markets",
       icon: IconFolder,
     },
-    {
-      title: "Admin-Exchange",
-      url: "exchanges",
-      icon: IconFolder,
-    },
+    // {
+    //   title: "Admin-Exchange",
+    //   url: "exchanges",
+    //   icon: IconFolder,
+    // },
   ],
 };
 
-export function AppSidebar({
-  onNavClick,
-  ...props
-}: React.ComponentProps<typeof Sidebar> & {
-  onNavClick?: (url: string) => void;
-}) {
+export function AdminSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
@@ -70,16 +65,16 @@ export function AppSidebar({
               asChild
               className="data-[slot=sidebar-menu-button]:p-1.5!"
             >
-              <a href="/dashboard">
+              <a href="/admin-dashboard">
                 <IconInnerShadowTop className="size-5!" />
-                <span className="text-base font-semibold">XFTS</span>
+                <span className="text-base font-semibold">XFTS-Admin</span>
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain}/>
+        <NavMain items={data.navMain} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={data.user} />
