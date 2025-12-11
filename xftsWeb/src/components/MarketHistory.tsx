@@ -35,7 +35,7 @@ export default function MarketHistory({ product }: { product: string }) {
             minute: "2-digit",
           }),
         }));
-
+        
         setData(formatted);
       } catch (error) {
         console.error("Error fetching chart:", error);

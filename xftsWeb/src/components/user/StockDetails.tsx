@@ -7,32 +7,25 @@ import {
   ChevronDown,
 } from "lucide-react";
 import MarketHistory from "../MarketHistory";
-import type { StockDetailsProps } from "@/types/stockDetailsProps";
+
 import { mockHistory } from "@/types/mockData";
 import type { HistoricalTrade } from "@/types/historicalTrade";
+import type { ProductProps } from "@/types/productProps";
+;
+import { logos, product_names } from "@/types/stockDetails";
 
-const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
+const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
   const [timeframe, setTimeframe] = useState("1W");
   const [orderType, setOrderType] = useState<string>("buy");
   const [orderMethod, setOrderMethod] = useState<"limit" | "market">("limit");
-  const [limitPrice, setLimitPrice] = useState(stock.price.toString());
-  const [quantity, setQuantity] = useState("1");
+  const [limitPrice, setLimitPrice] = useState(product.bid_price.toString());
+  const [quantity, setQuantity] = useState("1") ;
 
   const priceForCalculation =
-    orderMethod === "market" ? stock.price : parseFloat(limitPrice);
+    orderMethod === "market" ? product.bid_price : parseFloat(limitPrice);
   const estimatedCost = 0 || (priceForCalculation * parseInt(quantity)).toFixed(2);
   const buyingPower = "12,450.00";
 
-  const mockStats = {
-    marketCap: "2.85T",
-    volume24h: "45.2M",
-    openPrice: "180.12",
-    peRatio: "29.4",
-    high52w: "198.23",
-    low52w: "124.17",
-    divYield: "0.52%",
-    avgVol: "52.1M",
-  };
 
   const handleOrder = (orderDetails: HistoricalTrade) => {
     mockHistory.push(orderDetails)
@@ -53,10 +46,10 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
               onClick={onBack}
               className="hover:text-gray-900 cursor-pointer transition-colors"
             >
-              Stocks
+              products
             </button>
             <span className="text-gray-300">/</span>
-            <span className="text-gray-900 font-medium">{stock.symbol}</span>
+            <span className="text-gray-900 font-medium">{product.ticker}</span>
           </div>
 
           <div className="flex items-center gap-4">
@@ -87,39 +80,40 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
         {/* Chart & Data Area */}
         <div className="flex-1 overflow-y-auto p-6 lg:p-8 scroll-smooth">
           <div className="max-w-5xl mx-auto w-full">
-            {/* Stock Header */}
+            {/* product Header */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
               <div>
                 <div className="flex gap-3 mb-1 items-center">
                   <div
-                    className={`${stock.color} w-10 h-10 rounded-xl flex items-center justify-center font-bold text-lg text-white`}
+                    className={` w-10 h-10 rounded-xl flex items-center justify-center font-bold text-lg text-white`}
                   >
-                    {stock.symbol[0]}
+                    <img src={logos[product.ticker]}  alt="Company Logos" />
+                    
                   </div>
                   <div>
                     <h1 className="text-base font-semibold text-gray-900">
-                      {stock.name}
+                      {product.ticker}
                     </h1>
                     <p className="text-xs text-gray-500">
-                      NASDAQ: {stock.symbol}
+                      NASDAQ: {product.ticker}
                     </p>
                   </div>
                 </div>
                 <div className="mt-4 flex items-baseline gap-3">
                   <span className="text-3xl font-medium tracking-tight text-gray-900">
-                    ${stock.price.toFixed(2)}
+                    ${product.ask_price.toFixed(2)}
                   </span>
                   <span
                     className={`text-sm font-medium flex items-center gap-0.5 ${
-                      stock.change >= 0 ? "text-emerald-600" : "text-rose-600"
+                      product.max_price_shift >= 0 ? "text-emerald-600" : "text-rose-600"
                     }`}
                   >
-                    {stock.change >= 0 ? (
+                    {product.max_price_shift >= 0 ? (
                       <ArrowUpRight className="w-3 h-3" />
                     ) : (
                       <ArrowDownRight className="w-3 h-3" />
                     )}
-                    {Math.abs(stock.change)}%
+                    {Math.abs(product.max_price_shift)}%
                   </span>
                   <span className="text-xs text-gray-400">Today</span>
                 </div>
@@ -144,7 +138,7 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
             </div>
 
             {/* Main Chart Visual */}
-            <MarketHistory product = {stock.symbol} />
+            <MarketHistory product = {product.ticker} />
       
 
             {/* Stats Grid */}
@@ -153,37 +147,37 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
               <div className="space-y-1 ">
                 <p className="text-xs text-gray-500 font-medium">Bid Price</p>
                 <p className="text-sm font-medium text-gray-900">
-                  {mockStats.marketCap}
+                  {product.bid_price}
                 </p>
               </div>
               <div className="space-y-1">
                 <p className="text-xs text-gray-500 font-medium">Sell Limit</p>
                 <p className="text-sm font-medium text-gray-900">
-                  {mockStats.volume24h}
+                  {product.sell_limit}
                 </p>
               </div>
               <div className="space-y-1">
                 <p className="text-xs text-gray-500 font-medium">Max Price Shift</p>
                 <p className="text-sm font-medium text-gray-900">
-                  {mockStats.openPrice}
+                  {product.max_price_shift}
                 </p>
               </div>
               <div className="space-y-1">
                 <p className="text-xs text-gray-500 font-medium">Last Traded Price</p>
                 <p className="text-sm font-medium text-gray-900">
-                  {mockStats.peRatio}
+                  {product.last_traded_price}
                 </p>
               </div>
               <div className="space-y-1">
                 <p className="text-xs text-gray-500 font-medium">Buy Limit</p>
                 <p className="text-sm font-medium text-gray-900">
-                  {mockStats.high52w}
+                  {product.buy_limit}
                 </p>
               </div>
               <div className="space-y-1">
                 <p className="text-xs text-gray-500 font-medium">Ask Price</p>
                 <p className="text-sm font-medium text-gray-900">
-                  {mockStats.low52w}
+                  {product.ask_price}
                 </p>
               </div>
          
@@ -277,7 +271,7 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
                   </span>
                   <input
                     type="number"
-                    value={stock.price.toFixed(2)}
+                    value={product.bid_price.toFixed(2)}
                     disabled
                     className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg pl-6 pr-3 py-2 focus:outline-none cursor-not-allowed font-medium"
                   />
@@ -324,17 +318,17 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
           {/* Action Button */}
           <button className={`w-full ${isFormValid ? "bg-gray-900 hover:bg-black" : "bg-gray-300 cursor-not-allowed text-gray-500"} text-white text-sm font-medium py-2.5 rounded-lg shadow-sm hover:shadow transition-all duration-200 flex items-center justify-center gap-2`} disabled = {!isFormValid} onClick={() => handleOrder({
             id: String(mockHistory.length),
-            symbol: stock.symbol,
+            symbol: product.ticker,
             side: orderType === "buy" ? 'BUY' : 'SELL',
             quantity: Number(quantity),
-            executedPrice: orderMethod === 'limit' ? Number(limitPrice) : Number(stock.price.toFixed(2)),
+            executedPrice: orderMethod === 'limit' ? Number(limitPrice) : Number(product.bid_price.toFixed(2)),
             totalValue: Number(estimatedCost),
             pnl: 50,
             status: "OPEN",
             executedAt: String(Date.now())
           })}>
             <span>
-              {orderType === "buy" ? "Buy" : "Sell"} {stock.symbol}
+              {orderType === "buy" ? "Buy" : "Sell"} {product.ticker}
             </span>
             <ArrowUpRight className="w-4 h-4" />
           </button>
