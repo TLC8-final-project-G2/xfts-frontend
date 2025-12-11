@@ -24,7 +24,6 @@ const data = {
   user: {
     name: "username",
     email: "user@gmail.com",
-
   },
   navMain: [
     {
@@ -55,12 +54,7 @@ const data = {
   ],
 };
 
-export function AppSidebar({
-  onNavClick,
-  ...props
-}: React.ComponentProps<typeof Sidebar> & {
-  onNavClick?: (url: string) => void;
-}) {
+export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
@@ -70,7 +64,7 @@ export function AppSidebar({
               asChild
               className="data-[slot=sidebar-menu-button]:p-1.5!"
             >
-              <a href="/dashboard">
+              <a href="/">
                 <IconInnerShadowTop className="size-5!" />
                 <span className="text-base font-semibold">XFTS</span>
               </a>
@@ -79,7 +73,7 @@ export function AppSidebar({
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} onItemClick={onNavClick} />
+        <NavMain items={data.navMain} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={data.user} />
