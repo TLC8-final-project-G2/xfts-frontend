@@ -10,6 +10,7 @@ import MarketHistory from "../MarketHistory";
 import type { StockDetailsProps } from "@/types/stockDetailsProps";
 import { mockHistory } from "@/types/mockData";
 import type { HistoricalTrade } from "@/types/historicalTrade";
+import { useNavigate } from "react-router-dom";
 
 const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
   const [timeframe, setTimeframe] = useState("1W");
@@ -18,10 +19,10 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
   const [limitPrice, setLimitPrice] = useState(stock.price.toString());
   const [quantity, setQuantity] = useState("1");
 
-  const priceForCalculation =
-    orderMethod === "market" ? stock.price : parseFloat(limitPrice);
-  const estimatedCost = 0 || (priceForCalculation * parseInt(quantity)).toFixed(2);
+  const priceForCalculation = orderMethod === "market" ? stock.price : parseFloat(limitPrice);
+  const estimatedCost = (priceForCalculation * parseInt(quantity) || 0).toFixed(2);
   const buyingPower = "12,450.00";
+  const navigate = useNavigate();
 
   const mockStats = {
     marketCap: "2.85T",
@@ -37,9 +38,10 @@ const StockDetails: React.FC<StockDetailsProps> = ({ stock, onBack }) => {
   const handleOrder = (orderDetails: HistoricalTrade) => {
     mockHistory.push(orderDetails)
     alert("Order added");
+    navigate('/orders')
   };
 
- const isFormValid = quantity.trim() &&  (orderMethod === 'market' || (orderMethod === 'limit' && limitPrice.trim())) && (Number(buyingPower.replace(/,/g, "")) >= Number(estimatedCost.replace(/,/g, "")));
+ const isFormValid = quantity.trim() && (Number(quantity) > 0) &&  (orderMethod === 'market' || (orderMethod === 'limit' && limitPrice.trim())) && (Number(buyingPower.replace(/,/g, "")) >= Number(estimatedCost.replace(/,/g, "")));
 
   return (
     <div className="flex-1 flex w-full h-full">
