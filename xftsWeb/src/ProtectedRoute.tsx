@@ -10,7 +10,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   const token = sessionStorage.getItem("token");
   const role = sessionStorage.getItem("role");
 
-  if (!token) {
+  if (!token  || role !== "USER") {
     return <Navigate to="/login" replace />;
   }
 
