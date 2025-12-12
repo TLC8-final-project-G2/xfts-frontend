@@ -17,7 +17,6 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/" element={<Dashboard />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/orders" element={<Orders />} />
         <Route path="/portfolios" element={<Portfolios />} />
@@ -30,6 +29,7 @@ export function AppRoutes() {
         <Route path="/admin-trades" element={<AdminTrades />} />
         <Route path="/admin-markets" element={<AdminMarkets />} />
       </Route>
+        <Route path="/" element={<Login />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
     </Routes>
