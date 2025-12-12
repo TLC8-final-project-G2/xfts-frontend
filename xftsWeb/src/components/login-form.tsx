@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { useNavigate } from "react-router-dom"
-import { useRef } from "react"
+import { useRef, useState } from "react"
 import type { SignInRequest } from "@/types/auth"
 import { toast } from "react-toastify";
 
@@ -19,13 +19,14 @@ export function LoginForm({
   const navigate = useNavigate();
    const usernameRef = useRef<HTMLInputElement | null>(null);
    const passwordRef = useRef<HTMLInputElement | null>(null);
+    const [error, setError] = useState("");
 
     const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (usernameRef.current?.value?.trim() && passwordRef.current?.value.trim()) {
       const userSignIn: SignInRequest = {
         username: usernameRef.current.value,
-        password: passwordRef.current?.value,
+        password: passwordRef.current.value,
       };
 
       try {
@@ -35,17 +36,20 @@ export function LoginForm({
           body: JSON.stringify(userSignIn),
         });
 
+        const data = await response.json();
+        setError(data.data)
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
-        const data = await response.json();
-        console.log(data.data);
+     
 
-        sessionStorage.setItem("jwtToken", data.data.token);
+        sessionStorage.setItem("token", data.data.token);
         sessionStorage.setItem("userId", data.data.userId);
         sessionStorage.setItem("username", data.data.username);
         sessionStorage.setItem("email", data.data.email);
         sessionStorage.setItem("role", data.data.role);
+        sessionStorage.setItem("userId", data.data.userId);
+
           toast.success("Login Successful!", {
           position: "top-right",
           autoClose: 2000,
@@ -77,6 +81,7 @@ export function LoginForm({
           </div>
           <Input ref={passwordRef} id="password" type="password" required />
         </Field>
+          {error && <p className="text-sm text-destructive mt-2">{error}</p>}
         <Field>
           <Button type="submit">Login</Button>
         </Field>

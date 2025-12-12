@@ -7,7 +7,7 @@ interface ProtectedRouteProps {
 }
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
-  const token = sessionStorage.getItem("jwtToken");
+  const token = sessionStorage.getItem("token");
 
   if (!token) {
     return <Navigate to="/login" replace />;
