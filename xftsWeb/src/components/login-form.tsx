@@ -8,24 +8,67 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { useNavigate } from "react-router-dom"
+import { useRef, useState } from "react"
+import type { SignInRequest } from "@/types/auth"
+import { toast } from "react-toastify";
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"form">) {
   const navigate = useNavigate();
-  const admin = false;
+   const usernameRef = useRef<HTMLInputElement | null>(null);
+   const passwordRef = useRef<HTMLInputElement | null>(null);
+    const [error, setError] = useState("");
 
-  function handleLogin(): void {
-    if (admin) {
-      navigate('/admin-dashboard')
-      return
+    const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (usernameRef.current?.value?.trim() && passwordRef.current?.value.trim()) {
+      const userSignIn: SignInRequest = {
+        username: usernameRef.current.value,
+        password: passwordRef.current.value,
+      };
+
+      try {
+        const response = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(userSignIn),
+        });
+
+        const data = await response.json();
+        setError(data.data)
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+     
+
+        sessionStorage.setItem("token", data.data.token);
+        sessionStorage.setItem("userId", data.data.userId);
+        sessionStorage.setItem("username", data.data.username);
+        sessionStorage.setItem("email", data.data.email);
+        sessionStorage.setItem("role", data.data.role);
+        sessionStorage.setItem("userId", data.data.userId);
+
+          toast.success("Login Successful!", {
+          position: "top-right",
+          autoClose: 2000,
+        });
+        if(data.data.role === "ADMIN"){
+          navigate('/admin-dashboard')
+        }
+        else{
+        navigate("/dashboard")
+        };
+      } catch (error) {
+        console.error("Fetch error:", error);
+      }
     }
-    navigate('/dashboard')
-  }
+  };
+ 
 
   return (
-    <form className={cn("flex flex-col gap-6", className)} {...props}>
+    <form onSubmit={handleSubmit}  className={cn("flex flex-col gap-6", className)} {...props}>
       <FieldGroup>
         <div className="flex flex-col items-center gap-1 text-center">
           <h1 className="text-2xl font-bold">Login to your account</h1>
@@ -33,18 +76,20 @@ export function LoginForm({
             Enter your email below to login to your account
           </p>
         </div>
+        
         <Field>
-          <FieldLabel htmlFor="email">Email</FieldLabel>
-          <Input id="email" type="email" placeholder="user@gmail.com" required />
+          <FieldLabel>Username</FieldLabel>
+          <Input ref={usernameRef} id="username" type="text" placeholder="john" required />
         </Field>
         <Field>
           <div className="flex items-center">
             <FieldLabel htmlFor="password">Password</FieldLabel>
           </div>
-          <Input id="password" type="password" required />
+          <Input ref={passwordRef} id="password" type="password" required />
         </Field>
+          {error && <p className="text-sm text-destructive mt-2">{error}</p>}
         <Field>
-          <Button type="submit" onClick={()=>handleLogin()}>Login</Button>
+          <Button type="submit">Login</Button>
         </Field>
 
         <Field>
