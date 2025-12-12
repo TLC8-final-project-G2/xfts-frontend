@@ -54,12 +54,18 @@ export function LoginForm({
           position: "top-right",
           autoClose: 2000,
         });
-        navigate("/dashboard");
+        if(data.data.role == "ADMIN"){
+          navigate('/admin-dashboard')
+        }
+        else{
+        navigate("/dashboard")
+        };
       } catch (error) {
         console.error("Fetch error:", error);
       }
     }
   };
+ 
 
   return (
     <form onSubmit={handleSubmit}  className={cn("flex flex-col gap-6", className)} {...props}>
