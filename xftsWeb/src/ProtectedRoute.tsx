@@ -8,6 +8,7 @@ interface ProtectedRouteProps {
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   const token = sessionStorage.getItem("token");
+  const role = sessionStorage.getItem("role");
 
   if (!token) {
     return <Navigate to="/login" replace />;

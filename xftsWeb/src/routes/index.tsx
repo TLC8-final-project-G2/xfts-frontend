@@ -7,6 +7,7 @@ import Portfolios from "@/components/user/Portfolios";
 import Markets from "@/components/user/Markets";
 import Login from "@/components/auth/Login";
 import ProtectedRoute from "@/ProtectedRoute";
+import AdminProtectedRoute from "@/AdminProtectedRoute";
 import Register from "@/components/auth/Register"
 import ExchangeList from "@/components/admin/ExchangeList";
 import AdminDashboard from "@/components/admin/AdminDashboard";
@@ -32,9 +33,9 @@ export function AppRoutes() {
         <Route path="/exchanges" element={<ExchangeList />} />
       </Route>
       <Route element={
-          <ProtectedRoute>
+          <AdminProtectedRoute>
           <AdminLayout />
-            </ProtectedRoute>
+            </AdminProtectedRoute>
         }>
         <Route path="/admin-dashboard" element={<AdminDashboard />} />
         <Route path="/admin-customers" element={<Customers />} />

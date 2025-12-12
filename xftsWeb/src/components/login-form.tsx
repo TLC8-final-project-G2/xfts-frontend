@@ -54,7 +54,7 @@ export function LoginForm({
           position: "top-right",
           autoClose: 2000,
         });
-        if(data.data.role == "ADMIN"){
+        if(data.data.role === "ADMIN"){
           navigate('/admin-dashboard')
         }
         else{
