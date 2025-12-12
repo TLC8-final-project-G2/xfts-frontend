@@ -4,11 +4,6 @@ import {
 } from "@tabler/icons-react"
 
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar"
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
@@ -25,14 +20,7 @@ import {
 } from "@/components/ui/sidebar"
 import { useNavigate } from "react-router-dom"
 
-export function NavUser({
-  user,
-}: {
-  user: {
-    name: string
-    email: string
-  }
-}) {
+export function NavUser() {
   const { isMobile } = useSidebar()
   const navigate = useNavigate();
   return (
@@ -46,9 +34,9 @@ export function NavUser({
             >
               
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{user.name}</span>
+                <span className="truncate font-medium">{ sessionStorage.getItem('username')}</span>
                 <span className="text-muted-foreground truncate text-xs">
-                  {user.email}
+                  {sessionStorage.getItem('email')}
                 </span>
               </div>
               <IconDotsVertical className="ml-auto size-4" />
@@ -64,9 +52,9 @@ export function NavUser({
               <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
               
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">{user.name}</span>
+                  <span className="truncate font-medium">{sessionStorage.getItem('username')}</span>
                   <span className="text-muted-foreground truncate text-xs">
-                    {user.email}
+                    {sessionStorage.getItem('email')}
                   </span>
                 </div>
               </div>
@@ -75,7 +63,7 @@ export function NavUser({
             <DropdownMenuGroup>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={()=>navigate('/login')}>
+            <DropdownMenuItem onClick={()=>{ sessionStorage.clear();navigate('/login')}}>
               <IconLogout />
               Log out
             </DropdownMenuItem>

@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { useNavigate } from "react-router-dom"
+import { useRef } from "react"
 
 export function SignupForm({
   className,
@@ -18,6 +19,9 @@ export function SignupForm({
   function handleSignUp(): void {
     navigate('/dashboard')
   }
+    const usernameRef = useRef<HTMLInputElement | null>(null);
+   const emailRef = useRef<HTMLInputElement | null>(null);
+     const passwordRef = useRef<HTMLInputElement | null>(null);
 
   return (
     <form className={cn("flex flex-col gap-6", className)} {...props}>
@@ -30,15 +34,15 @@ export function SignupForm({
         </div>
         <Field>
           <FieldLabel htmlFor="name">Username</FieldLabel>
-          <Input id="name" type="text" placeholder="johnteyedoku" required />
+          <Input ref={usernameRef} id="name" type="text" placeholder="johnteyedoku" required />
         </Field>
         <Field>
           <FieldLabel htmlFor="email">Email</FieldLabel>
-          <Input id="email" type="email" placeholder="user@gmail.com" required />
+          <Input ref={emailRef} id="email" type="email" placeholder="user@gmail.com" required />
         </Field>
         <Field>
           <FieldLabel htmlFor="password">Password</FieldLabel>
-          <Input id="password" type="password" required />
+          <Input ref={passwordRef} id="password" type="password" required />
         </Field>
         <Field>
           <FieldLabel htmlFor="confirm-password">Confirm Password</FieldLabel>
