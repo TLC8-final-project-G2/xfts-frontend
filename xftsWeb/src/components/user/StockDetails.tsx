@@ -8,34 +8,65 @@ import {
 } from "lucide-react";
 import MarketHistory from "../MarketHistory";
 
-import { mockHistory } from "@/types/mockData";
-import type { HistoricalTrade } from "@/types/historicalTrade";
+// import { mockHistory } from "@/types/mockData";
+// import type { HistoricalTrade } from "@/types/historicalTrade";
 import { useNavigate } from "react-router-dom";
 import type { ProductProps } from "@/types/productProps";
 ;
 import { logos} from "@/types/stockDetails";
+import type { BuyStockProps } from "@/types/buyStockProps";
+import { useBuyStock } from "@/api/orders/buyStock";
 
 const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
+  const sessionUserId = sessionStorage.getItem('userId');
   const [timeframe, setTimeframe] = useState("1W");
-  const [orderType, setOrderType] = useState<string>("buy");
-  const [orderMethod, setOrderMethod] = useState<"limit" | "market">("limit");
-  const [limitPrice, setLimitPrice] = useState(product.bid_price.toString());
-  const [quantity, setQuantity] = useState("1") ;
+  const [orderSide, setOrderSide] = useState<string>("BUY");
+  const [orderType, setOrderType] = useState<"LIMIT" | "MARKET">("LIMIT");
+  const [limitPrice, setLimitPrice] = useState(product.ask_price.toString());
+  const [quantity, setQuantity] = useState(1) ;
   const navigate = useNavigate();
 
-  const priceForCalculation = orderMethod === "market" ? product.bid_price : parseFloat(limitPrice);
-  const estimatedCost = (priceForCalculation * parseInt(quantity) || 0).toFixed(2);
+  const priceForCalculation = orderType === "MARKET" ? product.ask_price : parseFloat(limitPrice);
+  const estimatedCost = (priceForCalculation * quantity).toFixed(2);
   const buyingPower = "12,450.00";
 
-  
+  const handleOrder = (orderSide: string) => {
+    const orderDetails:BuyStockProps = {
+      type: orderType,
+      side: orderSide,
+      quantity: quantity,
+      price: product.ask_price,
+      product: product.ticker,
+      clientId:sessionUserId!,
+    }
 
-  const handleOrder = (orderDetails: HistoricalTrade) => {
-    mockHistory.push(orderDetails)
-    alert("Order added");
-    navigate('/orders')
+    // mockHistory.push(orderDetails)
+
+    if (orderSide === "BUY"){
+      handleBuy(orderDetails)
+    }
+    // alert("Order added");
+    // navigate('/orders')
   };
 
- const isFormValid = quantity.trim() && (Number(quantity) > 0) &&  (orderMethod === 'market' || (orderMethod === 'limit' && limitPrice.trim())) && (Number(buyingPower.replace(/,/g, "")) >= Number(estimatedCost.replace(/,/g, "")));
+
+  const handleBuy = async (order: BuyStockProps) => {
+    if (!sessionUserId){
+      return
+    }
+
+    try {
+      console.log("order is: ", order)
+        const response = await useBuyStock(order);
+        console.log(response.data);
+
+    } catch (err){
+
+    }
+
+  };
+
+ const isFormValid = quantity && (Number(quantity) > 0) &&  (orderType === 'MARKET' || (orderType === 'LIMIT' && limitPrice.trim())) && (Number(buyingPower.replace(/,/g, "")) >= Number(estimatedCost.replace(/,/g, "")));
 
   return (
     <div className="flex-1 flex w-full h-full">
@@ -202,9 +233,9 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
           {/* Buy/Sell Toggle */}
           <div className="flex bg-gray-100 p-1 rounded-lg mb-6">
             <button
-              onClick={() => setOrderType("buy")}
+              onClick={() => setOrderSide("BUY")}
               className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-all text-center ${
-                orderType === "buy"
+                orderSide === "BUY"
                   ? "bg-white text-gray-900 shadow-sm"
                   : "text-gray-500 hover:text-gray-900"
               }`}
@@ -212,9 +243,9 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
               Buy
             </button>
             <button
-              onClick={() => setOrderType("sell")}
+              onClick={() => setOrderSide("SELL")}
               className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-all text-center ${
-                orderType === "sell"
+                orderSide === "SELL"
                   ? "bg-white text-gray-900 shadow-sm"
                   : "text-gray-500 hover:text-gray-900"
               }`}
@@ -230,14 +261,14 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
             </label>
             <div className="relative">
               <select
-                value={orderMethod}
+                value={orderType}
                 onChange={(e) =>
-                  setOrderMethod(e.target.value as "limit" | "market")
+                  setOrderType(e.target.value as "LIMIT" | "MARKET")
                 }
                 className="w-full appearance-none bg-white border border-gray-200 text-gray-900 text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:border-gray-400 focus:ring-2 focus:ring-gray-100 transition-all font-medium cursor-pointer"
               >
-                <option value="limit">Limit Order</option>
-                <option value="market">Market Order</option>
+                <option value="LIMIT">Limit Order</option>
+                <option value="MARKET">Market Order</option>
               </select>
               <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
             </div>
@@ -245,7 +276,7 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
 
           {/* Inputs */}
           <div className="space-y-4 mb-6">
-            {orderMethod === "limit" && (
+            {orderType === "LIMIT" && (
               <div>
                 <label className="block text-xs font-medium text-gray-700 mb-1.5">
                   Limit Price
@@ -263,7 +294,7 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
                 </div>
               </div>
             )}
-            {orderMethod === "market" && (
+            {orderType === "MARKET" && (
               <div>
                 <label className="block text-xs font-medium text-gray-700 mb-1.5">
                   Market Price
@@ -274,7 +305,7 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
                   </span>
                   <input
                     type="number"
-                    value={product.bid_price.toFixed(2)}
+                    value={product.ask_price.toFixed(2)}
                     disabled
                     className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg pl-6 pr-3 py-2 focus:outline-none cursor-not-allowed font-medium"
                   />
@@ -291,7 +322,7 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
                   step="1"
                   min={1}
                   value={quantity}
-                  onChange={(e) => setQuantity(e.target.value)}
+                  onChange={(e) => setQuantity(Number(e.target.value))}
                   className="w-full bg-white border border-gray-200 text-gray-900 text-sm rounded-lg pl-3 pr-12 py-2 focus:outline-none focus:border-gray-400 focus:ring-2 focus:ring-gray-100 transition-all font-medium"
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs font-medium">
@@ -300,7 +331,7 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
               </div>
             </div>
           </div>
-
+          
           {/* Calculations */}
           <div className="space-y-2 mb-6">
             <div className="flex justify-between items-center text-xs">
@@ -310,7 +341,7 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
               </span>
             </div>
             {
-              orderType === "buy" &&
+              orderSide === "BUY" &&
               <div className="flex justify-between items-center text-xs">
                 <span className="text-gray-500">Buying Power</span>
                 <span className={`font-medium ${ Number(buyingPower.replace(/,/g, "")) >= Number(estimatedCost.replace(/,/g, "")) ? "text-gray-900" : "text-red-400"} `}>${buyingPower}</span>
@@ -319,19 +350,9 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
           </div>
 
           {/* Action Button */}
-          <button className={`w-full ${isFormValid ? "bg-gray-900 hover:bg-black" : "bg-gray-300 cursor-not-allowed text-gray-500"} text-white text-sm font-medium py-2.5 rounded-lg shadow-sm hover:shadow transition-all duration-200 flex items-center justify-center gap-2`} disabled = {!isFormValid} onClick={() => handleOrder({
-            id: String(mockHistory.length),
-            symbol: product.ticker,
-            side: orderType === "buy" ? 'BUY' : 'SELL',
-            quantity: Number(quantity),
-            executedPrice: orderMethod === 'limit' ? Number(limitPrice) : Number(product.bid_price.toFixed(2)),
-            totalValue: Number(estimatedCost),
-            pnl: 50,
-            status: "OPEN",
-            executedAt: String(Date.now())
-          })}>
+          <button className={`w-full ${isFormValid ? "bg-gray-900 hover:bg-black" : "bg-gray-300 cursor-not-allowed text-gray-500"} text-white text-sm font-medium py-2.5 rounded-lg shadow-sm hover:shadow transition-all duration-200 flex items-center justify-center gap-2`} disabled = {!isFormValid} onClick={() => handleOrder(orderSide)}>
             <span>
-              {orderType === "buy" ? "Buy" : "Sell"} {product.ticker}
+              {orderSide === "BUY" ? "BUY" : "SELL"} {product.ticker}
             </span>
             <ArrowUpRight className="w-4 h-4" />
           </button>
