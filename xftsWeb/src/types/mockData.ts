@@ -29,7 +29,7 @@ export const mockWatchlist: WatchlistItem[] = [
   },
 ];
 
-export const mockHistory: HistoricalTrade[] = [
+export const mockHistory = [
   {
     id: "1",
     symbol: "TSLA",
