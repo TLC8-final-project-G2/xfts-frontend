@@ -85,7 +85,7 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
 
   };
 
- const isFormValid = quantity && (Number(quantity) > 0) &&  (orderType === 'MARKET' || (orderType === 'LIMIT' && limitPrice.trim())) && (Number(buyingPower.replace(/,/g, "")) >= Number(estimatedCost.replace(/,/g, "")));
+ const isFormValid = quantity && (Number(quantity) > 0) &&  (orderType === 'MARKET' || (orderType === 'LIMIT' && limitPrice.trim())) || (orderSide === 'BUY' && (Number(buyingPower.replace(/,/g, "")) >= Number(estimatedCost.replace(/,/g, ""))));
 
   return (
     <div className="flex-1 flex w-full h-full">
