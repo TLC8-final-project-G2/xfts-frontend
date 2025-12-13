@@ -4,7 +4,7 @@ interface SellStockRequestBody{
   "type": string,
   "side": string,
   "quantity": Number,
-  "price": Number,
+  "price"?: Number,
   "product": string,
   "clientId": string,
   "portfolioId"?: string
@@ -13,7 +13,7 @@ interface SellStockRequestBody{
 
 
 export const useSellStock = (requestBody: SellStockRequestBody) => {
-    return apiFetch(`/orders/buy`,
+    return apiFetch(`/orders/sell`,
         {
             method: 'POST',
             headers: {
