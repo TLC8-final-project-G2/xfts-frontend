@@ -1,4 +1,4 @@
-const app_url = 'http://localhost:8080/api'; 
+const app_url = 'http://localhost:8081/api'; 
 
 export const apiFetch = async (endpoint: string, options?:RequestInit) => {
     const url = `${app_url}${endpoint}`;

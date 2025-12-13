@@ -35,7 +35,7 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
       type: orderType,
       side: orderSide,
       quantity: quantity,
-      price: product.ask_price,
+      price: priceForCalculation,
       product: product.ticker,
       clientId:sessionUserId!,
     }
