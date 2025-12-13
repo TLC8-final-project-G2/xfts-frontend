@@ -15,7 +15,9 @@ import type { ProductProps } from "@/types/productProps";
 ;
 import { logos} from "@/types/stockDetails";
 import type { BuyStockProps } from "@/types/buyStockProps";
+import type { SellStockProps } from "@/types/sellStockProps";
 import { useBuyStock } from "@/api/orders/buyStock";
+import { useSellStock } from "@/api/orders/sellStock";
 
 const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
   const sessionUserId = sessionStorage.getItem('userId');
@@ -40,13 +42,14 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
       clientId:sessionUserId!,
     }
 
-    // mockHistory.push(orderDetails)
-
     if (orderSide === "BUY"){
       handleBuy(orderDetails)
+    } else if (orderSide === "SELL"){
+      handleSell(orderDetails)
+    } else{
+      return;
     }
-    // alert("Order added");
-    // navigate('/orders')
+
   };
 
 
@@ -56,8 +59,24 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
     }
 
     try {
-      console.log("order is: ", order)
+      console.log("Buy order is: ", order)
         const response = await useBuyStock(order);
+        console.log(response.data);
+
+    } catch (err){
+
+    }
+
+  };
+
+  const handleSell = async (order: SellStockProps) => {
+    if (!sessionUserId){
+      return
+    }
+
+    try {
+      console.log("Sell order is: ", order)
+        const response = await useSellStock(order);
         console.log(response.data);
 
     } catch (err){
@@ -294,7 +313,7 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
                 </div>
               </div>
             )}
-            {orderType === "MARKET" && (
+            {/* {orderType === "MARKET" && (
               <div>
                 <label className="block text-xs font-medium text-gray-700 mb-1.5">
                   Market Price
@@ -311,7 +330,7 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
                   />
                 </div>
               </div>
-            )}
+            )} */}
             <div>
               <label className="block text-xs font-medium text-gray-700 mb-1.5">
                 Quantity
