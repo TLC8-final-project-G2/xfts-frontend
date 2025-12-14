@@ -150,7 +150,7 @@ function EditTradeModal({
 }
 
 export default function Orders() {
-  const [trades, setTrades] = useState<HistoricalTrade[]>(mockHistory);
+  const [trades, setTrades] = useState(mockHistory);
   const [searchSymbol, setSearchSymbol] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [filterSide, setFilterSide] = useState<string>("all");

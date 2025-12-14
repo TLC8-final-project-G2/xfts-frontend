@@ -9,7 +9,7 @@ export type Customer = {
   openOrderCount: number;
 };
 
-export type Trade = {
+export interface Trade {
   id: string;
   status: string;
   price: number;
@@ -17,16 +17,17 @@ export type Trade = {
   type: string;
   createdAt: string;
   updatedAt: string;
-  portfolioId: string;
+  portfolioId: string | null;
   quantity: number;
   stockTicker: string;
-  exchange: string;
+  exchange: string | null;
   exchangeTradeId: string;
-  stockId: string;
-  orderId: string;
-  clientId: string;
-  clientUsername: string;
-};
+  stockId: string | null;
+  orderId: string | null;
+  clientId: string | null;
+  clientUsername: string | null;
+}
+
 
 export type Exchange = {
   id: string;

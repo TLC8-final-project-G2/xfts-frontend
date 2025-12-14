@@ -9,7 +9,6 @@ import {
 import ExchangeList from "./ExchangeList";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { mockCustomers } from "@/types/mockData";
 import {
   getAllCustomers,
   getAllExchanges,
@@ -194,7 +193,7 @@ export default function EnhancedDashboard() {
           {/* Portfolio Chart */}
           <Card className="lg:col-span-2">
             <CardHeader className="flex items-center justify-between">
-              <CardTitle>Top Customers</CardTitle>
+              <CardTitle>Top 3 Customers</CardTitle>
               <CardDescription
                 className="text-blue-700"
                 onClick={() => navigate("/admin-customers")}
@@ -216,8 +215,8 @@ export default function EnhancedDashboard() {
                           : "bg-gray-600"
                       }`}
                     >
-                      {customer.username.split(" ")[0][0]}{" "}
-                      {customer.username.split(" ")[1][0]}
+                      {customer.username[0]}
+                      {customer.username[0]}
                     </div>
                     <div>
                       <div className="font-semibold text-sm">

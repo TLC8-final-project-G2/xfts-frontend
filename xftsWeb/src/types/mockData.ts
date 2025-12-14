@@ -1,5 +1,4 @@
 import type { WatchlistItem } from "./watchlistItem";
-import type { HistoricalTrade } from "./historicalTrade";
 import type { Portfolio } from "./portfolio";
 import type { AssetHolding } from "./assetHolding";
 import type { Exchange } from "./exchange";

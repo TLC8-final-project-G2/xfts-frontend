@@ -1,7 +1,7 @@
-const app_url = 'http://localhost:8081/api'; 
+// const app_url = 'http://localhost:8081/api'; 
 
 export const apiFetch = async (endpoint: string, options?:RequestInit) => {
-    const url = `${app_url}${endpoint}`;
+    const url = `/api${endpoint}`;
 console.log(options?.headers)
     const response = await fetch(url,{
         ...options,
