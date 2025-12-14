@@ -82,9 +82,9 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
 
     } catch (err){
 
-    }
+    };
 
-  }
+  };
 
   const hasValidQuantity = Number.isInteger(quantity) && quantity > 0;
   const hasValidLimitPrice = orderType === "MARKET" || ((orderType === "LIMIT") && limitPrice.trim() && (Number(limitPrice) > 0));

@@ -54,7 +54,7 @@ export async function getAllCustomers() {
   }
 }
 
-export async function getAlltrades() {
+export async function getAllTrades() {
   try {
     const token = sessionStorage.getItem("token");
     const response = await fetch("/api/users/admin/customers", {
@@ -67,7 +67,6 @@ export async function getAlltrades() {
     const results = await response.json();
 
     return results.data as Trade[];
-    console.log(results);
   } catch (error) {
     console.log(error);
     return [];
@@ -86,7 +85,6 @@ export async function getAllExchanges() {
     const results = await response.json();
 
     return results.data as Exchange[];
-    console.log(results);
   } catch (error) {
     console.log(error);
     return [];

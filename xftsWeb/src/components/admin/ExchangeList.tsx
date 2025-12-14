@@ -20,7 +20,7 @@ export default function ExchangeList() {
     setExchanges((prev) =>
       prev.map((exchange) =>
         exchange.id === id
-          ? { ...exchange, isActive: !exchange.active }
+          ? { ...exchange, active: !exchange.active }
           : exchange
       )
     );

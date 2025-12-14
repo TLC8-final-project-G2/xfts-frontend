@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 import {
   getAllCustomers,
   getAllExchanges,
-  getAlltrades,
+  getAllTrades,
   type Customer,
   type Exchange,
   type Trade,
@@ -85,7 +85,7 @@ export default function EnhancedDashboard() {
 
   useEffect(() => {
     async function initialize() {
-      setTrades(await getAlltrades());
+      setTrades(await getAllTrades());
       setExchanges(await getAllExchanges());
       setCustomers(await getAllCustomers());
     }
@@ -216,7 +216,7 @@ export default function EnhancedDashboard() {
                       }`}
                     >
                       {customer.username[0]}
-                      {customer.username[0]}
+                      {customer.username[customer.username.length - 1]}
                     </div>
                     <div>
                       <div className="font-semibold text-sm">

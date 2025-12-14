@@ -24,7 +24,7 @@ interface Pnl{
 }
 
 export default function Customers() {
-    const [isViewingPortfolios, setIsViewingPortfolios] = useState(false)
+    const [isViewingPortfolios, setIsViewingPortfolios] = useState(false);
     const [viewingCustomerId, setViewingCustomerId] = useState<string>();
     const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
 
@@ -46,7 +46,7 @@ export default function Customers() {
         setCustomers(await getAllCustomers())
        }
        initialize()
-    },[]) 
+    },[]);
 
     const currentCustomer = customers.find(c => c.id === viewingCustomerId);
 
@@ -237,7 +237,7 @@ export default function Customers() {
                             <DialogTitle>{currentCustomer?.username}'s Open Orders</DialogTitle>
                             </DialogHeader>
 
-                            {trades.length === 0 ? (
+                            {openOrders.length === 0 ? (
                             <p className="text-sm text-muted-foreground">No Open Orders found</p>
                             ) : (
                             <ul className="space-y-2">

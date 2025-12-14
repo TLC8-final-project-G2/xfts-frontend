@@ -2,7 +2,6 @@
 
 export const apiFetch = async (endpoint: string, options?:RequestInit) => {
     const url = `/api${endpoint}`;
-console.log(options?.headers)
     const response = await fetch(url,{
         ...options,
         headers: {
@@ -13,7 +12,7 @@ console.log(options?.headers)
     });
 
     if (!response.ok){
-        throw new Error(`HTTP error! staus: ${response.status}`)
+        throw new Error(`HTTP error! status: ${response.status}`)
     }
 
     return response.json();
