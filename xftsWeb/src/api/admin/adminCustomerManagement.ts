@@ -32,3 +32,14 @@ export const getOpenCustomerOrders = (customerId : string) => {
     }
   );
 };
+
+export const getCustomerPnL = (customerId : string) => {
+  return apiFetch(`/users/admin/customers/${customerId}/profit-loss`,
+    {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${sessionStorage.getItem('token')}`,
+      },
+    }
+  );
+};

@@ -1,16 +1,26 @@
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useEffect, useState } from "react";
 import { Button } from "../ui/button";
 import { getAllCustomers, type Customer } from "@/lib/apicalls";
-import { getCustomerPortfolios, getCustomerTrades } from "@/api/admin/adminCustomerManagement";
+import { getCustomerPortfolios, getCustomerTrades, getOpenCustomerOrders, getCustomerPnL } from "@/api/admin/adminCustomerManagement";
 import type { Portfolio } from "@/types/userPortfolio";
 import type { Trade } from "@/lib/apicalls";
+import type { Order } from "@/types/userOrders";
 
 
 interface ApiResponse<T> {
   success: boolean;
   message: string;
   data: T;
+}
+
+interface Pnl{
+    "totalProfit": number,
+    "totalLoss": number,
+    "netProfitLoss": number,
+    "totalTrades": number,
+    "profitableTrades": number,
+    "losingTrades": number
 }
 
 export default function Customers() {
@@ -20,6 +30,12 @@ export default function Customers() {
 
     const [trades, setTrades] = useState<Trade[]>([]);
     const [isViewingTrades, setIsViewingTrades] = useState(false);
+
+    const [openOrders, setOpenOrders] = useState<Order[]>([]);
+    const [isViewingOpenOrders, setIsViewingOpenOrders] = useState(false);
+
+    const [pnl, setPnl] = useState<Pnl>();
+    const [isViewingPnl, setIsViewingPnl] = useState(false);
 
 
     const [customers, setCustomers] = useState<Customer[]>([]);
@@ -62,6 +78,32 @@ export default function Customers() {
         }
     };
 
+    const getUserOpenOrders = async (customerId: string) => {
+        if (!sessionStorage.getItem('userId')) return;
+
+        try {
+            const response: ApiResponse<Order[]> = await getOpenCustomerOrders(customerId);
+            setOpenOrders(response.data);
+            console.log(response)
+        } catch (err) {
+            console.error(err);
+        }
+    };
+
+    const getUserPnl = async (customerId: string) => {
+        if (!sessionStorage.getItem('userId')) return;
+
+        try {
+            const response: ApiResponse<Pnl> = await getCustomerPnL(customerId);
+            setPnl(response.data);
+            console.log(response)
+        } catch (err) {
+            console.error(err);
+        }
+    };
+
+
+
     useEffect(() => {
         if (!isViewingPortfolios || !viewingCustomerId) return;
 
@@ -73,6 +115,18 @@ export default function Customers() {
 
         getUserTrades(viewingCustomerId);
     }, [viewingCustomerId, isViewingTrades]);
+
+    useEffect(() => {
+        if (!isViewingOpenOrders || !viewingCustomerId) return;
+
+        getUserOpenOrders(viewingCustomerId);
+    }, [viewingCustomerId, isViewingOpenOrders]);
+
+    useEffect(() => {
+        if (!isViewingPnl || !viewingCustomerId) return;
+
+        getUserPnl(viewingCustomerId);
+    }, [viewingCustomerId, isViewingPnl]);
 
     
     return (
@@ -113,8 +167,18 @@ export default function Customers() {
                                                 {customer.tradeCount}
                                             </Button>
                                         </td>
-                                        <td className="px-6 py-4">{customer.openOrderCount}</td>
-                                        <td className="px-6 py-4 place-self-center">view</td>
+                                        <td className="px-6 py-4">
+                                            <Button variant="outline" onClick={() => {setViewingCustomerId(customer.id); setIsViewingOpenOrders(true);}} className="hover:cursor-pointer">
+                                                {customer.openOrderCount}
+                                            </Button>
+
+                                        </td>
+                                        <td className="px-6 py-4 place-self-center">
+                                            <Button variant="outline" onClick={() => {setViewingCustomerId(customer.id); setIsViewingPnl(true);}} className="hover:cursor-pointer">
+                                                view
+                                            </Button>
+
+                                        </td>
                                         <td className="px-6 py-4 text-green-700">{customer.balance}</td>
                                     </tr>
                                 ))}
@@ -144,9 +208,6 @@ export default function Customers() {
                         <DialogContent>
                             <DialogHeader>
                             <DialogTitle>{currentCustomer?.username}'s Trades</DialogTitle>
-                            <DialogDescription>
-                                Here are {currentCustomer?.username}'s trades
-                            </DialogDescription>
                             </DialogHeader>
 
                             {trades.length === 0 ? (
@@ -164,6 +225,53 @@ export default function Customers() {
                             <Button
                             variant="outline"
                             onClick={() => setIsViewingTrades(false)}
+                            className="mt-4 w-full"
+                            >
+                            Close
+                            </Button>
+                        </DialogContent>
+                    </Dialog>   
+                    <Dialog open={isViewingOpenOrders} onOpenChange={setIsViewingOpenOrders}>
+                        <DialogContent>
+                            <DialogHeader>
+                            <DialogTitle>{currentCustomer?.username}'s Open Orders</DialogTitle>
+                            </DialogHeader>
+
+                            {trades.length === 0 ? (
+                            <p className="text-sm text-muted-foreground">No Open Orders found</p>
+                            ) : (
+                            <ul className="space-y-2">
+                                {openOrders.map(openOrder => (
+                                <li key={openOrder.id} className="border border-border rounded-md p-2 text-sm">
+                                    {openOrder.side} {openOrder.quantity} shares of {openOrder.stockTicker} @ {openOrder.price} ({openOrder.type})
+                                </li>
+                                ))}
+                            </ul>
+                            )}
+
+                            <Button
+                            variant="outline"
+                            onClick={() => setIsViewingOpenOrders(false)}
+                            className="mt-4 w-full"
+                            >
+                            Close
+                            </Button>
+                        </DialogContent>
+                    </Dialog>   
+                    <Dialog open={isViewingPnl} onOpenChange={setIsViewingPnl}>
+                        <DialogContent>
+                            <DialogHeader>
+                            <DialogTitle>{currentCustomer?.username}'s Profit-Loss Details</DialogTitle>
+                            </DialogHeader>
+                            
+                            <p>Total Profit: {pnl?.totalProfit}</p>
+                            <p>Total Loss: {pnl?.totalLoss}</p>
+                            <p>Net Profit Loss: {pnl?.netProfitLoss}</p>
+                            <p>Total Trades: {pnl?.totalTrades}</p>
+                            <p>Losing Trades: {pnl?.losingTrades}</p>
+                            <Button
+                            variant="outline"
+                            onClick={() => setIsViewingPnl(false)}
                             className="mt-4 w-full"
                             >
                             Close
