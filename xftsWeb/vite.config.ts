@@ -14,7 +14,7 @@ export default defineConfig({
    server: {
     proxy: {
       '/api': {
-        target: 'http://178.62.2.25:8082',
+        target: 'http://localhost:8080',
         secure: false,
       },
     },
