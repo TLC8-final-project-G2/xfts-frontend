@@ -8,8 +8,16 @@ import {
 
 import ExchangeList from "./ExchangeList";
 import { useNavigate } from "react-router-dom";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { mockCustomers } from "@/types/mockData";
+import {
+  getAllCustomers,
+  getAllExchanges,
+  getAlltrades,
+  type Customer,
+  type Exchange,
+  type Trade,
+} from "@/lib/apicalls";
 
 interface RecentOrder {
   id: string;
@@ -20,7 +28,6 @@ interface RecentOrder {
   date: string;
   status: "OPEN" | "FILLED" | "CANCELLED";
 }
-
 
 const recentOrders: RecentOrder[] = [
   {
@@ -70,11 +77,20 @@ const recentOrders: RecentOrder[] = [
   },
 ];
 
-
 export default function EnhancedDashboard() {
   const navigate = useNavigate();
 
+  const [trades, setTrades] = useState<Trade[]>([]);
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [exchanges, setExchanges] = useState<Exchange[]>([]);
+
   useEffect(() => {
+    async function initialize() {
+      setTrades(await getAlltrades());
+      setExchanges(await getAllExchanges());
+      setCustomers(await getAllCustomers());
+    }
+    initialize();
     document.title = "Admin Dashboard - XFTS";
   }, []);
 
@@ -83,15 +99,14 @@ export default function EnhancedDashboard() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Admin Dashboard</h1>
+          <h1 className="text-3xl font-bold text-foreground">
+            Admin Dashboard
+          </h1>
           <p className="text-sm text-muted-foreground mt-3">
             Welcome back! Here's your system overview
           </p>
         </div>
-
       </div>
-
-      
 
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
@@ -115,13 +130,17 @@ export default function EnhancedDashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
         {/* Recent Orders */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
               <p>Recent Orders</p>
-              <p className="text-sm text-blue-700 font-normal" onClick={()=> navigate('/admin-trades')}>View All</p>
+              <p
+                className="text-sm text-blue-700 font-normal"
+                onClick={() => navigate("/admin-trades")}
+              >
+                View All
+              </p>
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -171,44 +190,50 @@ export default function EnhancedDashboard() {
         </Card>
         {/* Charts Section */}
         <div className="space-y-6">
-          <ExchangeList/>
+          <ExchangeList />
           {/* Portfolio Chart */}
           <Card className="lg:col-span-2">
             <CardHeader className="flex items-center justify-between">
               <CardTitle>Top Customers</CardTitle>
-              <CardDescription className="text-blue-700" onClick={()=>navigate('/admin-customers')}>View All</CardDescription>
+              <CardDescription
+                className="text-blue-700"
+                onClick={() => navigate("/admin-customers")}
+              >
+                View All
+              </CardDescription>
             </CardHeader>
             <CardContent>
-              {
-                mockCustomers.slice(0,3).map((customer) => (
-                  <div key={customer.id} className="flex items-center justify-between p-3 rounded-lg border border-border hover:bg-muted/50 transition-colors mb-2">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-semibold ${
-                          customer.isActive ? "bg-emerald-600" : "bg-gray-600"
-                        }`}
-                      >
-                        {customer.name.split(" ")[0][0]} {customer.name.split(" ")[1][0]}
+              {customers.slice(0, 3).map((customer) => (
+                <div
+                  key={customer.id}
+                  className="flex items-center justify-between p-3 rounded-lg border border-border hover:bg-muted/50 transition-colors mb-2"
+                >
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-semibold ${
+                        customer.openOrderCount
+                          ? "bg-emerald-600"
+                          : "bg-gray-600"
+                      }`}
+                    >
+                      {customer.username.split(" ")[0][0]}{" "}
+                      {customer.username.split(" ")[1][0]}
+                    </div>
+                    <div>
+                      <div className="font-semibold text-sm">
+                        {customer.username}
                       </div>
-                      <div>
-                        <div className="font-semibold text-sm">
-                          {customer.name}
-                        </div>
-                        <div className="text-xs text-muted-foreground">
-                          {customer.isActive ? "Active" : "Inactive"}
-                        </div>
+                      <div className="text-xs text-muted-foreground">
+                        {customer.balance ? "Active" : "Inactive"}
                       </div>
                     </div>
                   </div>
-                ))
-              }
+                </div>
+              ))}
             </CardContent>
           </Card>
-
         </div>
       </div>
-
-
     </div>
   );
 }

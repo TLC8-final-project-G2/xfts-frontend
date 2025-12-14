@@ -1,20 +1,32 @@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "../ui/button";
+import { getAllCustomers, type Customer } from "@/lib/apicalls";
 
 const mockCustomers = [
-    { id: 1, name: "John Doe", email: "john@example.com", isActive: true, portfolios: ["Growth", "Finance","Fire"], pnl:"40%", orders:4, joined: "2024-01-15" },
-    { id: 2, name: "Jane Smith", email: "jane@example.com", isActive: true, portfolios: ["Health", "Fire"],pnl:"40%", orders:4, joined: "2024-01-20" },
-    { id: 3, name: "Bob Johnson", email: "bob@example.com", isActive: false, portfolios: ["Growth", "Finance","Fire"], pnl:"70%", orders:4,joined: "2024-02-01" },
-    { id: 4, name: "Alice Williams", email: "alice@example.com", isActive: true,portfolios: ["Growth", "Finance","Fire"],pnl:"40%", orders:4, joined: "2024-02-10" },
-    { id: 5, name: "Michael Brown", email: "michael@example.com", isActive: true,portfolios: ["Growth", "Finance","Fire"],pnl:"-20%", orders:4, joined: "2024-02-15" },
+    { id: "1", name: "John Doe", email: "john@example.com", isActive: true, portfolios: ["Growth", "Finance","Fire"], pnl:"40%", orders:4, joined: "2024-01-15" },
+    { id: "2", name: "Jane Smith", email: "jane@example.com", isActive: true, portfolios: ["Health", "Fire"],pnl:"40%", orders:4, joined: "2024-01-20" },
+    { id: "3", name: "Bob Johnson", email: "bob@example.com", isActive: false, portfolios: ["Growth", "Finance","Fire"], pnl:"70%", orders:4,joined: "2024-02-01" },
+    { id: "4", name: "Alice Williams", email: "alice@example.com", isActive: true,portfolios: ["Growth", "Finance","Fire"],pnl:"40%", orders:4, joined: "2024-02-10" },
+    { id: "5", name: "Michael Brown", email: "michael@example.com", isActive: true,portfolios: ["Growth", "Finance","Fire"],pnl:"-20%", orders:4, joined: "2024-02-15" },
 
 ];
 
+
+
 export default function Customers() {
     const [isViewingPortfolios, setIsViewingPortfolios] = useState(false)
-    const [viewingCustomerId, setViewingCustomerId] = useState<Number>();
+    const [viewingCustomerId, setViewingCustomerId] = useState<string>();
 
+    const [customers, setCustomers] = useState<Customer[]>([]);
+
+    useEffect(()=>{
+
+       const initialize = async ()=>{
+        setCustomers(await getAllCustomers())
+       }
+       initialize()
+    },[]) 
     const currentCustomer = mockCustomers.find(c => c.id === viewingCustomerId);
 
     return (
@@ -38,20 +50,20 @@ export default function Customers() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {mockCustomers.map((customer) => (
+                                {customers.map((customer) => (
                                     <tr key={customer.id} className="border-t border-border hover:bg-muted/50 transition-colors">
-                                        <td className="px-6 py-4">{customer.name}</td>
+                                        <td className="px-6 py-4">{customer.username}</td>
                                         <td className="px-6 py-4">{customer.email}</td>
                                         <td className="px-6 py-4">
-                                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${customer.isActive ? 'text-green-700' : ' text-red-700'}`}>
-                                                {customer.isActive ? "Active" : "Inactive"}
+                                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${customer.openOrderCount ? 'text-green-700' : ' text-red-700'}`}>
+                                                {customer.openOrderCount ? "Active" : "Inactive"}
                                             </span>
                                         </td>
                                         <td className="px-6 py-4">
                                             <Dialog open={isViewingPortfolios} onOpenChange={setIsViewingPortfolios}>
                                                 <DialogTrigger asChild>
                                                     <Button variant={"ghost"} className="bg-transparent" onClick={()=> setViewingCustomerId(customer.id)}>
-                                                        {customer.portfolios.length}
+                                                        {customer.portfolioCount}
                                                     </Button>
                                                 </DialogTrigger>
                                                 <DialogContent>
@@ -83,9 +95,9 @@ export default function Customers() {
                                                 </DialogContent>
                                             </Dialog>
                                         </td>
-                                        <td className="px-6 py-4">{customer.pnl}</td>
-                                        <td className="px-6 py-4">{customer.orders}</td>
-                                        <td className="px-6 py-4">{customer.joined}</td>
+                                        <td className="px-6 py-4">{customer.portfolioCount}</td>
+                                        <td className="px-6 py-4">{customer.role}</td>
+                                        <td className="px-6 py-4">{customer.balance}</td>
                                     </tr>
                                 ))}
                             </tbody>
