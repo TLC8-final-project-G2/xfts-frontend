@@ -26,7 +26,7 @@ const Markets = () => {
         const json = await res.json();
 
         setProduct(json);
-        console.log(product);
+        console.log("Product is:",product);
       } catch (error) {
         console.error("Error fetching chart:", error);
       }
@@ -35,7 +35,7 @@ const Markets = () => {
       }
     };
     fetchData();
-  }, [product]);
+  }, []);
 
   if (selectedStock) {
     return (
