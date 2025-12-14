@@ -35,7 +35,7 @@ const Markets = () => {
       }
     };
     fetchData();
-  }, [product]);
+  }, []);
 
   if (selectedStock) {
     return (
