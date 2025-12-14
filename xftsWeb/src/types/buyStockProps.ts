@@ -1,6 +1,6 @@
 export interface BuyStockProps{
-  "type": string,
-  "side": string,
+  "type": "LIMIT" | "MARKET",
+  "side": "BUY" | "SELL",
   "quantity": Number,
   "price"?: Number,
   "product": string,

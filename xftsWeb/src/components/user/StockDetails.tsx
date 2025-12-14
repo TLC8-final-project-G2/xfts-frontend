@@ -22,30 +22,31 @@ import { useSellStock } from "@/api/orders/sellStock";
 const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
   const sessionUserId = sessionStorage.getItem('userId');
   const [timeframe, setTimeframe] = useState("1W");
-  const [orderSide, setOrderSide] = useState<string>("BUY");
+  const [orderSide, setOrderSide] = useState<"BUY" | "SELL">("BUY");
   const [orderType, setOrderType] = useState<"LIMIT" | "MARKET">("LIMIT");
   const [limitPrice, setLimitPrice] = useState(product.ask_price.toString());
   const [quantity, setQuantity] = useState(1) ;
   const navigate = useNavigate();
 
   const priceForCalculation = orderType === "MARKET" ? product.ask_price : parseFloat(limitPrice);
-  const estimatedCost = (priceForCalculation * quantity).toFixed(2);
+  const estimatedCost = (priceForCalculation * quantity || 0).toFixed(2);
   const buyingPower = "12,450.00";
 
   const handleOrder = (orderSide: string) => {
-    const orderDetails:BuyStockProps = {
+    const baseOrder = {
       type: orderType,
       side: orderSide,
-      quantity: quantity,
-      price: priceForCalculation,
+      quantity,
       product: product.ticker,
       clientId:sessionUserId!,
     }
 
+    const orderDetails = orderType === "LIMIT" ? {...baseOrder, price: parseFloat(limitPrice),} :baseOrder;
+
     if (orderSide === "BUY"){
-      handleBuy(orderDetails)
+      handleBuy(orderDetails as BuyStockProps)
     } else if (orderSide === "SELL"){
-      handleSell(orderDetails)
+      handleSell(orderDetails as SellStockProps)
     } else{
       return;
     }
@@ -83,10 +84,13 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
 
     }
 
-  };
+  }
 
- const isFormValid = quantity && (Number(quantity) > 0) &&  (orderType === 'MARKET' || (orderType === 'LIMIT' && limitPrice.trim())) || (orderSide === 'BUY' && (Number(buyingPower.replace(/,/g, "")) >= Number(estimatedCost.replace(/,/g, ""))));
+  const hasValidQuantity = Number.isInteger(quantity) && quantity > 0;
+  const hasValidLimitPrice = orderType === "MARKET" || ((orderType === "LIMIT") && limitPrice.trim() && (Number(limitPrice) > 0));
+  const hasEnoughBuyingPower = orderSide === "SELL" || (Number(buyingPower.replace(/,/g, "")) >= Number(estimatedCost.replace(/,/g, "")));
 
+ const isFormValid = hasValidQuantity && hasValidLimitPrice && hasEnoughBuyingPower;
   return (
     <div className="flex-1 flex w-full h-full">
       {/* Main Content */}
