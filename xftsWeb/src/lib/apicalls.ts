@@ -34,6 +34,17 @@ export type Exchange = {
   url: string;
   active: boolean;
 };
+
+export type Summary = {
+   totalTrades: number,
+    openTrades: number,
+    filledTrades: number,
+    successfulTrades: number,
+    canceledTrades: number,
+    failedTrades: number
+}
+
+
 export async function getAllCustomers() {
   try {
     const token = sessionStorage.getItem("token");
@@ -56,7 +67,7 @@ export async function getAllCustomers() {
 export async function getAlltrades() {
   try {
     const token = sessionStorage.getItem("token");
-    const response = await fetch("/api/users/admin/customers", {
+    const response = await fetch("/api/users/admin/trades", {
       headers: {
         Authorization: `Bearer ${token}`,
       },

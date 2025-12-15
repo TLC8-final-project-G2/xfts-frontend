@@ -9,7 +9,7 @@ import {
 import ExchangeList from "./ExchangeList";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { mockCustomers } from "@/types/mockData";
+
 import {
   getAllCustomers,
   getAllExchanges,
@@ -216,8 +216,8 @@ export default function EnhancedDashboard() {
                           : "bg-gray-600"
                       }`}
                     >
-                      {customer.username.split(" ")[0][0]}{" "}
-                      {customer.username.split(" ")[1][0]}
+                      {customer.username[0]}
+                      {customer.username[customer.username.length - 1]}
                     </div>
                     <div>
                       <div className="font-semibold text-sm">
