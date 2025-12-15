@@ -149,7 +149,7 @@ export default function Orders() {
   const [editingTradeId, setEditingTradeId] = useState<string | null>(null);
 
   const editingTrade = editingTradeId
-    ? trades.find((t) => t.id === editingTradeId) || null
+    ? orders.find((t) => t.id === editingTradeId) || null
     : null;
 
   const filteredTrades = trades.filter((trade) => {
@@ -173,8 +173,8 @@ export default function Orders() {
 
   const handleCancelTrade = (id: string) => {
     if (confirm("Are you sure you want to cancel this trade?")) {
-      setTrades(
-        trades.map((t) =>
+      setOrders(
+        orders.map((t) =>
           t.id === id && t.status !== "CANCELLED"
             ? { ...t, status: "CANCELLED" as const }
             : t
@@ -184,7 +184,7 @@ export default function Orders() {
   };
 
   const handleModifyTrade = (id: string, updates: Partial<HistoricalTrade>) => {
-    setTrades(trades.map((t) => (t.id === id ? { ...t, ...updates } : t)));
+    setOrders(orders.map((t) => (t.id === id ? { ...t, ...updates } : t)));
     setEditingTradeId(null);
   };
   
