@@ -87,16 +87,35 @@ export const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
   });
 
   const handleAddAssets = () => {
-    if (selectedAssets) {
-      selectedAssets.map((asset) => {
-        mockAssets.push(asset);
-        console.log("asset pushed: ", asset);
-      });
-    }
-    setSelectedAssets([]);
-    setIsAddingAssets(false);
-  };
+  if (!portfolioInfo || selectedAssets.length === 0) return;
 
+  const newTrades = selectedAssets.map((asset) => {
+    const quantity = asset.quantity ?? 1;
+
+    return {
+      stockId: asset.symbol,
+      quantity,
+      price: asset.price,
+      totalValue: Number(quantity) * asset.price,
+    };
+  });
+
+  setPortfolioInfo((prev) => {
+    if (!prev) return prev;
+
+    const updatedTrades = [...prev.trades, ...newTrades];
+
+    return {
+      ...prev,
+      trades: updatedTrades,
+      totalTrades: updatedTrades.length,
+      openTrades: updatedTrades.length,
+    };
+  });
+
+  setSelectedAssets([]);
+  setIsAddingAssets(false);
+};
   const allocationData = [
     { name: "Crypto", value: 25, fill: "#f97316" },
     { name: "Stocks", value: 17, fill: "#16a34a" },
@@ -215,7 +234,7 @@ const totalValue = portfolio.trades?.reduce((acc, trade) => acc + trade.totalVal
                       <DialogTitle>Add Asset</DialogTitle>
                     </DialogHeader>
                     <DialogDescription>
-                      {/* Add new assets to {portfolio.name} */}
+                      Add new assets to {portfolio.portfolioName}
                     </DialogDescription>
                     <div className="space-y-4">
                       <div className="flex space-x-2 items-center relative">

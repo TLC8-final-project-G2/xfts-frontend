@@ -16,10 +16,11 @@ import { TrendingUp, TrendingDown, Edit2, X } from "lucide-react";
 import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogFooter,} from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import type { HistoricalTrade } from "@/types/historicalTrade";
+import type { Order } from "@/types/userOrders";
 import { getUserOrders, getUserOrderTrades } from "@/api/orders/getAllOrders";
 
 interface EditOrderModalProps {
-  trade: HistoricalTrade | null;
+  trade: Order | null;
   isOpen: boolean;
   onClose: () => void;
   onSave: (id: string, updates: Partial<HistoricalTrade>) => void;
@@ -32,7 +33,7 @@ function EditTradeModal({
   onSave,
 }: EditOrderModalProps) {
   const [quantity, setQuantity] = useState(trade?.quantity || 0);
-  const [price, setPrice] = useState(trade?.executedPrice || 0);
+  const [price, setPrice] = useState(trade?.price || 0);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -71,7 +72,7 @@ function EditTradeModal({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit Trade - {trade.symbol}</DialogTitle>
+          <DialogTitle>Edit Trade - {trade.stockTicker!}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -79,7 +80,7 @@ function EditTradeModal({
             <Label className="text-xs font-semibold mb-2">Symbol</Label>
             <Input
               type="text"
-              value={trade.symbol}
+              value={trade.stockTicker}
               disabled
               className="opacity-50 cursor-not-allowed"
             />
