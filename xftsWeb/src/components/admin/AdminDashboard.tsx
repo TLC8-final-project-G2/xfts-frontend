@@ -12,82 +12,26 @@ import { useEffect, useState } from "react";
 
 import {
   getAllCustomers,
-  getAllExchanges,
   getAllTrades,
   type Customer,
-  type Exchange,
   type Trade,
 } from "@/lib/apicalls";
-
-interface RecentOrder {
-  id: string;
-  symbol: string;
-  type: "BUY" | "SELL";
-  quantity: number;
-  price: number;
-  date: string;
-  status: "OPEN" | "FILLED" | "CANCELLED";
-}
-
-const recentOrders: RecentOrder[] = [
-  {
-    id: "1",
-    symbol: "AAPL",
-    type: "BUY",
-    quantity: 10,
-    price: 182.45,
-    date: "Today",
-    status: "FILLED",
-  },
-  {
-    id: "2",
-    symbol: "TSLA",
-    type: "BUY",
-    quantity: 5,
-    price: 245.1,
-    date: "Yesterday",
-    status: "FILLED",
-  },
-  {
-    id: "3",
-    symbol: "BTC",
-    type: "SELL",
-    quantity: 0.5,
-    price: 42105,
-    date: "2 days ago",
-    status: "OPEN",
-  },
-  {
-    id: "4",
-    symbol: "TSLA",
-    type: "BUY",
-    quantity: 5,
-    price: 245.1,
-    date: "Yesterday",
-    status: "FILLED",
-  },
-  {
-    id: "5",
-    symbol: "BTC",
-    type: "SELL",
-    quantity: 0.5,
-    price: 42105,
-    date: "2 days ago",
-    status: "OPEN",
-  },
-];
 
 export default function EnhancedDashboard() {
   const navigate = useNavigate();
 
   const [trades, setTrades] = useState<Trade[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
-  const [exchanges, setExchanges] = useState<Exchange[]>([]);
+  const totalBalance = customers.reduce((sum, customer) => sum + customer.balance, 0);
+  const formattedBalance = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+  }).format(totalBalance);
+
 
   useEffect(() => {
     async function initialize() {
       setTrades(await getAllTrades());
-      setExchanges(await getAllExchanges());
       setCustomers(await getAllCustomers());
     }
     initialize();
@@ -111,19 +55,19 @@ export default function EnhancedDashboard() {
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardContent className="space-y-2">
-            <p className="text-2xl font-bold text-slate-800">5</p>
+            <p className="text-2xl font-bold text-slate-800">{trades.length}</p>
             <p className="text-sm  text-muted-foreground">Total Trades</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="space-y-2">
-            <p className="text-2xl font-bold text-blue-600">45</p>
+            <p className="text-2xl font-bold text-blue-600">{customers.length}</p>
             <p className="text-sm text-muted-foreground">Active Customers</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="space-y-2">
-            <p className="text-2xl font-bold text-green-600">$4.2M</p>
+            <p className="text-2xl font-bold text-green-600">{formattedBalance}</p>
             <p className="text-sm text-muted-foreground">Volume(24h)</p>
           </CardContent>
         </Card>
@@ -145,7 +89,7 @@ export default function EnhancedDashboard() {
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {recentOrders.map((order) => (
+              {trades.map((order) => (
                 <div
                   key={order.id}
                   className="flex items-center justify-between p-3 rounded-lg border border-border hover:bg-muted/50 transition-colors"
@@ -160,10 +104,10 @@ export default function EnhancedDashboard() {
                     </div>
                     <div className="flex-1">
                       <div className="font-semibold text-sm">
-                        {order.type} {order.quantity} {order.symbol}
+                        {order.side} {order.quantity} {order.stockTicker}
                       </div>
                       <div className="text-xs text-muted-foreground">
-                        {order.date}
+                        {order.createdAt}
                       </div>
                     </div>
                   </div>

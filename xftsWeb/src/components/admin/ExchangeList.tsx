@@ -3,9 +3,12 @@ import { Switch } from "@/components/ui/switch";
 import { useEffect, useState } from "react";
 import { Label } from "../ui/label";
 import { getAllExchanges, type Exchange } from "@/lib/apicalls";
+import { enableExchange, disableExchange } from "@/api/admin/configureExchange";
 
 export default function ExchangeList() {
   const [exchanges, setExchanges] = useState<Exchange[]>([]);
+  const [loadingId, setLoadingId] = useState<string | null>(null);
+
 
   useEffect(() => {
     async function initialize() {
@@ -15,16 +18,26 @@ export default function ExchangeList() {
     document.title = "Admin Dashboard - XFTS";
   }, []);
 
-  const handleToggle = (id: string) => {
-    console.log(`Toggled exchange with id: ${id}`);
-    setExchanges((prev) =>
-      prev.map((exchange) =>
-        exchange.id === id
-          ? { ...exchange, active: !exchange.active }
-          : exchange
-      )
-    );
+  const handleToggle = async (exchange: Exchange) => {
+    setLoadingId(exchange.id);
+
+    try {
+      exchange.active ? await disableExchange(exchange.id) : await enableExchange(exchange.id);
+
+      console.log(`Toggled exchange with id: ${exchange.id}`);
+
+      setExchanges((prev) =>
+        prev.map((e) =>
+          e.id === exchange.id ? { ...e, active: !e.active } : e
+        )
+      );
+    } catch (err) {
+      console.error("Failed to toggle exchange", err);
+    } finally {
+      setLoadingId(null);
+    }
   };
+
 
   return (
     <div>
@@ -50,7 +63,8 @@ export default function ExchangeList() {
                     <Switch
                       id={`switch-${exchange.id}`}
                       checked={exchange.active}
-                      onCheckedChange={() => handleToggle(exchange.id)}
+                      disabled={loadingId === exchange.id}
+                      onCheckedChange={() => handleToggle(exchange)}
                     />
                   </div>
                 </div>

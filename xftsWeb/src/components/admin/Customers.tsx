@@ -179,7 +179,7 @@ export default function Customers() {
                                             </Button>
 
                                         </td>
-                                        <td className="px-6 py-4 text-green-700">{customer.balance}</td>
+                                        <td className="px-6 py-4 text-green-700">${customer.balance}</td>
                                     </tr>
                                 ))}
                             </tbody>

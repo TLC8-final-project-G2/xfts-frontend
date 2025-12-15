@@ -40,9 +40,10 @@ export type Summary = {
    totalTrades: number,
     openTrades: number,
     filledTrades: number,
+    partiallyFilledTrades: number,
     successfulTrades: number,
-    canceledTrades: number,
-    failedTrades: number
+    cancelledTrades: number,
+    rejectedTrades: number
 }
 
 export type PortfolioDetailResponseDTO = 
