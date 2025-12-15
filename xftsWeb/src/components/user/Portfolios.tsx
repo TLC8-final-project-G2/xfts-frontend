@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Card,
   CardContent,
@@ -17,13 +17,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  Plus,
-  TrendingUp,
-  TrendingDown,
-  BarChart3,
-  Trash2,
-} from "lucide-react";
+import { Plus, BarChart3, Trash2 } from "lucide-react";
 import {
   LineChart,
   Line,
@@ -34,35 +28,112 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-import type { Portfolio } from "@/types/portfolio";
+import type { NewPortfolio } from "@/types/portfolio";
+import { toast } from "react-toastify";
 
-import { mockPortfolios } from "@/types/mockData";
 import { PortfolioDetails } from "./PortfolioDetails";
+import {
+  getPortfolios,
+  getPortfolioDetails,
+  type PortfoliosResponseDTO,
+  type PortfolioDetailResponseDTO,
+} from "@/lib/apicalls";
+
+type PortfolioWithDetails = PortfoliosResponseDTO & {
+  totalValue?: number;
+  totalPnL?: number;
+};
 
 export default function Portfolios() {
-  const [portfolios, setPortfolios] = useState(mockPortfolios);
-  const [isCreating, setIsCreating] = useState(false);
-  const [newPortfolioName, setNewPortfolioName] = useState("");
-  const [selectedPortfolio, setSelectedPortfolio] = useState<Portfolio | null>(
+  const [portfolios, setPortfolios] = useState<PortfolioWithDetails[] | null>(
     null
   );
+  const [isCreating, setIsCreating] = useState(false);
 
-  const handleCreatePortfolio = () => {
-    if (newPortfolioName.trim()) {
-      const newPortfolio: Portfolio = {
-        id: Date.now().toString(),
-        name: newPortfolioName,
-        value: 50000,
-        dayChange: 0,
-        dayChangePercent: 0,
-        assets: 0,
-        performance: [],
-      };
-      setPortfolios([...portfolios, newPortfolio]);
-      setNewPortfolioName("");
-      setIsCreating(false);
+  const [selectedPortfolio, setSelectedPortfolio] =
+    useState<PortfolioDetailResponseDTO | null>(null);
+
+  const portfolioName = useRef<HTMLInputElement | null>(null);
+  const portfolioDescription = useRef<HTMLInputElement | null>(null);
+  const portfolioTarget = useRef<HTMLInputElement | null>(null);
+
+  const handleViewDetails = async (portfolioId: string) => {
+    try {
+      const details = await getPortfolioDetails({ portfolioId });
+      setSelectedPortfolio(details);
+    } catch (error) {
+      console.error("Failed to load portfolio details", error);
+      toast.error("Failed to load portfolio details");
     }
   };
+
+  const handleCreatePortfolio = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (
+      portfolioName.current?.value.trim() &&
+      portfolioDescription.current?.value.trim() &&
+      portfolioTarget.current?.value.trim()
+    ) {
+      const newPortfolio: NewPortfolio = {
+        name: portfolioName.current.value,
+        description: portfolioDescription.current.value,
+        target: portfolioTarget.current.value,
+      };
+
+      try {
+        const token = sessionStorage.getItem("token");
+        const response = await fetch("/api/users/portfolios", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(newPortfolio),
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        setPortfolios(await getPortfolios());
+
+        toast.success("Portfolio created successfully!", {
+          position: "top-right",
+          autoClose: 2000,
+        });
+
+        setIsCreating(false);
+      } catch (error) {
+        console.error("Fetch error:", error);
+        toast.error("Failed to create portfolio");
+      }
+    }
+  };
+
+  useEffect(() => {
+    async function initialize() {
+      const data = await getPortfolios();
+
+      const portfoliosWithDetails: PortfolioWithDetails[] = await Promise.all(
+        (data ?? []).map(async (p) => {
+          const details = await getPortfolioDetails({ portfolioId: p.id });
+
+          const totalValue = details?.trades?.reduce(
+            (acc, t) => acc + t.totalValue,
+            0
+          );
+
+          const totalPnL = 0;
+
+          return { ...p, totalValue, totalPnL };
+        })
+      );
+
+      setPortfolios(portfoliosWithDetails);
+    }
+    initialize();
+  }, []);
 
   if (selectedPortfolio) {
     return (
@@ -82,6 +153,7 @@ export default function Portfolios() {
             Manage your investment portfolios
           </p>
         </div>
+
         <Dialog open={isCreating} onOpenChange={setIsCreating}>
           <DialogTrigger asChild>
             <Button className="gap-2">
@@ -89,6 +161,7 @@ export default function Portfolios() {
               New Portfolio
             </Button>
           </DialogTrigger>
+
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Create New Portfolio</DialogTitle>
@@ -96,38 +169,39 @@ export default function Portfolios() {
                 Enter a name for your new portfolio
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4">
+
+            <form onSubmit={handleCreatePortfolio} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="portfolio-name">Portfolio Name</Label>
-                <Input
-                  id="portfolio-name"
-                  placeholder="e.g., Tech Stocks Portfolio"
-                  value={newPortfolioName}
-                  onChange={(e) => setNewPortfolioName(e.target.value)}
-                  onKeyDown={(e) =>
-                    e.key === "Enter" && handleCreatePortfolio()
-                  }
-                />
+                <Label>Portfolio Name</Label>
+                <Input ref={portfolioName} required />
+
+                <Label>Description</Label>
+                <Input ref={portfolioDescription} required />
+
+                <Label>Target</Label>
+                <Input ref={portfolioTarget} required />
               </div>
+
               <div className="flex gap-2">
                 <Button
+                  type="button"
                   variant="outline"
                   onClick={() => setIsCreating(false)}
                   className="flex-1"
                 >
                   Cancel
                 </Button>
-                <Button onClick={handleCreatePortfolio} className="flex-1">
+                <Button type="submit" className="flex-1">
                   Create
                 </Button>
               </div>
-            </div>
+            </form>
           </DialogContent>
         </Dialog>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        {portfolios.map((portfolio) => (
+        {portfolios?.map((portfolio) => (
           <Card
             key={portfolio.id}
             className="hover:border-primary/50 transition"
@@ -136,67 +210,45 @@ export default function Portfolios() {
               <div className="flex items-start justify-between">
                 <div>
                   <CardTitle>{portfolio.name}</CardTitle>
-                  <CardDescription>{portfolio.assets} assets</CardDescription>
+                  <CardDescription>
+                    {portfolio?.stocks?.length} assets
+                  </CardDescription>
                 </div>
-                <button
-                  type="button"
-                  className="text-muted-foreground hover:text-destructive transition"
-                >
+                <button className="text-muted-foreground hover:text-destructive">
                   <Trash2 size={18} />
                 </button>
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="space-y-1">
-                <p className="text-3xl font-bold text-foreground">
-                  ${portfolio.value.toLocaleString()}
-                </p>
-                <div className="flex items-center gap-2">
-                  {portfolio.dayChange >= 0 ? (
-                    <>
-                      <TrendingUp className="text-emerald-600" size={18} />
-                      <span className="text-emerald-600">
-                        +${Math.abs(portfolio.dayChange).toLocaleString()} (
-                        {portfolio.dayChangePercent}%)
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <TrendingDown className="text-rose-600" size={18} />
-                      <span className="text-rose-600">
-                        -${Math.abs(portfolio.dayChange).toLocaleString()} (
-                        {portfolio.dayChangePercent}%)
-                      </span>
-                    </>
-                  )}
+              <div className="flex justify-between">
+                <div>
+                  <p className="text-sm text-gray-500">Total Value</p>
+                  <p className="text-lg font-semibold">
+                    ${portfolio.totalValue?.toLocaleString() ?? 0}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-500">PnL</p>
+                  <p
+                    className={`text-lg font-semibold ${
+                      portfolio.totalPnL && portfolio.totalPnL >= 0
+                        ? "text-emerald-600"
+                        : "text-rose-600"
+                    }`}
+                  >
+                    ${portfolio.totalPnL?.toLocaleString() ?? 0}
+                  </p>
                 </div>
               </div>
-
+            </CardContent>
+            <CardContent className="space-y-4">
               <div className="h-40 -mx-6 px-6">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={portfolio.performance}>
-                    <CartesianGrid
-                      strokeDasharray="3 3"
-                      stroke="var(--color-border)"
-                      vertical={false}
-                    />
-                    <XAxis
-                      dataKey="date"
-                      stroke="var(--color-muted-foreground)"
-                      style={{ fontSize: "0.75rem" }}
-                    />
-                    <YAxis
-                      stroke="var(--color-muted-foreground)"
-                      style={{ fontSize: "0.75rem" }}
-                      hide
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "var(--color-background)",
-                        border: "1px solid var(--color-border)",
-                      }}
-                      formatter={(value) => `$${value.toLocaleString()}`}
-                    />
+                  <LineChart>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                    <XAxis hide />
+                    <YAxis hide />
+                    <Tooltip />
                     <Line
                       type="monotone"
                       dataKey="value"
@@ -208,16 +260,14 @@ export default function Portfolios() {
                 </ResponsiveContainer>
               </div>
 
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  className="flex-1 gap-2 bg-transparent"
-                  onClick={() => setSelectedPortfolio(portfolio)}
-                >
-                  <BarChart3 size={16} />
-                  View Details
-                </Button>
-              </div>
+              <Button
+                variant="outline"
+                className="w-full gap-2 bg-transparent"
+                onClick={() => handleViewDetails(portfolio.id)}
+              >
+                <BarChart3 size={16} />
+                View Details
+              </Button>
             </CardContent>
           </Card>
         ))}

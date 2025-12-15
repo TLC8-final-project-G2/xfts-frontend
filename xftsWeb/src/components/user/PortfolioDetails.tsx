@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { mockAssets } from "@/types/mockData";
 import type { AssetHolding } from "@/types/assetHolding";
 import { PieChart, Pie, Cell } from "recharts";
@@ -29,9 +29,14 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  getPortfolioDetails,
+  type PortfolioDetailResponseDTO,
+  type PortfoliosResponseDTO,
+} from "@/lib/apicalls";
 
 interface PortfolioDetailsProps {
-  portfolio: Portfolio;
+  portfolio: PortfolioDetailResponseDTO;
   onBack: () => void;
 }
 
@@ -42,12 +47,23 @@ export const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
   const [isAddingAssets, setIsAddingAssets] = useState(false);
   const [selectedAssets, setSelectedAssets] = useState<AssetHolding[]>([]);
   const [searchAsset, setSearchAsset] = useState("");
+  const [portfolioInfo, setPortfolioInfo] =
+    useState<PortfolioDetailResponseDTO | null>(null);
   const icons: Record<string, React.ReactNode> = {
     AAPL: <Apple className="h-4 w-4" />,
     TSLA: <Zap className="h-4 w-4" />,
     BTC: <Bitcoin className="h-4 w-4" />,
     NVDA: <Gamepad2 className="h-4 w-4" />,
   };
+
+  useEffect(() => {
+    async function initialize() {
+      setPortfolioInfo(
+        await getPortfolioDetails({ portfolioId: portfolio.portfolioId })
+      );
+    }
+    initialize();
+  }, []);
 
   const toggleAsset = (asset: AssetHolding) => {
     setSelectedAssets((prev) => {
@@ -81,6 +97,19 @@ export const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
     setIsAddingAssets(false);
   };
 
+  const allocationData = [
+    { name: "Crypto", value: 25, fill: "#f97316" },
+    { name: "Stocks", value: 17, fill: "#16a34a" },
+    { name: "Consumer Tech", value: 11, fill: "#111827" },
+    { name: "Cash", value: 30, fill: "#2563eb" },
+  ];
+  // Calculate total value of the portfolio
+const totalValue = portfolio.trades?.reduce(
+  (acc, trade) => acc + trade.totalValue,
+  0
+) ?? 0;
+
+
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden bg-gray-50">
       {/* Header */}
@@ -94,7 +123,7 @@ export const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
             ← Back
           </button>
           <h2 className="text-sm font-medium text-gray-900">
-            {portfolio.name}
+            {portfolio.portfolioName}
           </h2>
         </div>
         <div className="flex items-center gap-4">
@@ -125,45 +154,50 @@ export const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
                 Total Balance
               </p>
               <h1 className="text-4xl font-semibold tracking-tight text-gray-900 mb-2">
-                ${portfolio.value.toLocaleString()}
+                ${totalValue.toLocaleString()}
               </h1>
               <div className="flex items-center gap-2">
-                <span
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
-                    portfolio.dayChange >= 0
-                      ? "bg-emerald-50 text-emerald-700"
-                      : "bg-rose-50 text-rose-700"
-                  }`}
-                >
-                  {portfolio.dayChange >= 0 ? (
-                    <ArrowUpRight className="w-3 h-3" />
-                  ) : (
-                    <TrendingDown className="w-3 h-3" />
-                  )}
-                  {portfolio.dayChange >= 0 ? "+" : "-"}$
-                  {Math.abs(portfolio.dayChange).toLocaleString()} (
-                  {portfolio.dayChangePercent}%)
-                </span>
-                <span className="text-xs text-gray-400">All time</span>
               </div>
             </div>
             <div className="mt-4 md:mt-0 flex gap-8">
               <div>
-                <p className="text-xs text-gray-500 mb-1">Buying Power</p>
+                <p className="text-xs text-gray-500 mb-1">Total</p>
                 <p className="text-sm font-semibold text-gray-900">
-                  $12,450.00
+                 {portfolioInfo?.totalTrades}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 mb-1">Day&apos;s Gain</p>
-                <p className="text-sm font-semibold text-emerald-600">
-                  +$245.80
+                <p className="text-xs text-gray-500 mb-1">Open</p>
+                <p className="text-sm font-semibold text-gray-900">
+                 {portfolioInfo?.openTrades}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 mb-1">Dividends</p>
-                <p className="text-sm font-semibold text-gray-900">$128.40</p>
+                <p className="text-xs text-gray-500 mb-1">Filled</p>
+                <p className="text-sm font-semibold text-gray-900">
+                 {portfolioInfo?.filledTrades}
+                </p>
               </div>
+              <div>
+                <p className="text-xs text-gray-500 mb-1">Successful</p>
+                <p className="text-sm font-semibold text-gray-900">
+                 {portfolioInfo?.successfulTrades}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-gray-500 mb-1">Cancelled</p>
+                <p className="text-sm font-semibold text-gray-900">
+                 {portfolioInfo?.cancelledTrades}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-gray-500 mb-1">Failed</p>
+                <p className="text-sm font-semibold text-gray-900">
+                 {portfolioInfo?.failedTrades}
+                </p>
+              </div>
+
+              
             </div>
           </div>
 
@@ -185,7 +219,7 @@ export const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
                       <DialogTitle>Add Asset</DialogTitle>
                     </DialogHeader>
                     <DialogDescription>
-                      Add new assets to {portfolio.name}
+                      {/* Add new assets to {portfolio.name} */}
                     </DialogDescription>
                     <div className="space-y-4">
                       <div className="flex space-x-2 items-center relative">
@@ -283,32 +317,32 @@ export const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
                         Asset
                       </th>
                       <th className="px-4 py-3 font-medium text-xs uppercase tracking-wider text-right">
+                       Quantity
+                      </th>
+                      <th className="px-4 py-3 font-medium text-xs uppercase tracking-wider text-right">
                         Price
                       </th>
                       <th className="px-4 py-3 font-medium text-xs uppercase tracking-wider text-right">
-                        Balance
-                      </th>
-                      <th className="px-4 py-3 font-medium text-xs uppercase tracking-wider text-right">
-                        Return
+                        Total
                       </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
-                    {mockAssets.map((asset) => (
+                    {portfolioInfo?.trades.map((asset) => (
                       <tr
-                        key={asset.symbol}
+                        key={asset.stockId}
                         className="group hover:bg-gray-50 transition-colors"
                       >
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
                             <div
-                              className={`${asset.color} w-8 h-8 rounded-full text-white flex items-center justify-center text-xs font-semibold`}
+                              className={`w-8 h-8 rounded-full text-white flex items-center justify-center text-xs font-semibold`}
                             >
-                              {asset.symbol[0]}
+                              {asset.stockId[0]}
                             </div>
                             <div>
                               <div className="font-medium text-gray-900">
-                                {asset.symbol}
+                                {asset.stockId}
                               </div>
                               <div className="text-[10px] text-gray-500">
                                 {asset.quantity}
@@ -320,28 +354,19 @@ export const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
                           <div className="font-medium text-gray-900">
                             ${asset.price.toLocaleString()}
                           </div>
-                          <div
-                            className={`text-[10px] ${asset.change >= 0 ? "text-emerald-600" : "text-rose-600"}`}
-                          >
-                            {asset.change >= 0 ? "+" : ""}
-                            {asset.change}%
-                          </div>
+                      
                         </td>
                         <td className="px-4 py-3 text-right">
                           <div className="font-medium text-gray-900">
-                            ${asset.balance.toLocaleString()}
+                            ${asset.totalValue.toLocaleString()}
                           </div>
                         </td>
                         <td className="px-4 py-3 text-right">
                           <span
-                            className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
-                              asset.return >= 0
-                                ? "bg-emerald-50 text-emerald-700"
-                                : "bg-rose-50 text-rose-700"
-                            }`}
+                            className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium`}
                           >
-                            {asset.return >= 0 ? "+" : "-"}$
-                            {Math.abs(asset.return).toLocaleString()}
+                            {asset.totalValue >= 0 ? "+" : "-"}$
+                            {Math.abs(asset.totalValue).toLocaleString()}
                           </span>
                         </td>
                       </tr>
@@ -358,55 +383,32 @@ export const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
               </h3>
               <div className="flex-1 flex flex-col items-center justify-center relative">
                 <div className="w-48 h-48 relative">
-                  <ChartContainer
-                    config={{
-                      crypto: { label: "Crypto", color: "#f97316" },
-                      stocks: { label: "Stocks", color: "#16a34a" },
-                      consumer: { label: "Consumer Tech", color: "#111827" },
-                      cash: { label: "Cash", color: "#2563eb" },
-                    }}
-                    className="w-48 h-48 mx-auto"
-                  >
-                    <div className="relative w-full h-full flex items-center justify-center">
-                      <PieChart width={200} height={200}>
-                        <Pie
-                          data={[
-                            { name: "Crypto", value: 25, fill: "#f97316" },
-                            { name: "Stocks", value: 17, fill: "#16a34a" },
-                            {
-                              name: "Consumer Tech",
-                              value: 11,
-                              fill: "#111827",
-                            },
-                            { name: "Cash", value: 30, fill: "#2563eb" },
-                          ]}
-                          dataKey="value"
-                          nameKey="name"
-                          cx="50%"
-                          cy="50%"
-                          innerRadius={55}
-                          outerRadius={80}
-                          strokeWidth={0}
-                        >
-                          <Cell fill="#f97316" />
-                          <Cell fill="#16a34a" />
-                          <Cell fill="#111827" />
-                          <Cell fill="#2563eb" />
-                        </Pie>
+                  <div className="relative w-full h-full flex items-center justify-center">
+                    <PieChart width={200} height={200}>
+                      <Pie
+                        data={allocationData}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={55}
+                        outerRadius={80}
+                        strokeWidth={0}
+                      >
+                        <Cell fill="#f97316" />
+                        <Cell fill="#16a34a" />
+                        <Cell fill="#111827" />
+                        <Cell fill="#2563eb" />
+                      </Pie>
+                    </PieChart>
 
-                        <ChartTooltip
-                          content={<ChartTooltipContent hideLabel />}
-                        />
-                      </PieChart>
-
-                      <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className="text-xs text-gray-400">Cash</span>
-                        <span className="text-lg font-bold text-gray-900">
-                          30%
-                        </span>
-                      </div>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                      <span className="text-xs text-gray-400">Cash</span>
+                      <span className="text-lg font-bold text-gray-900">
+                        30%
+                      </span>
                     </div>
-                  </ChartContainer>
+                  </div>
                 </div>
               </div>
               <div className="mt-8 space-y-2">
