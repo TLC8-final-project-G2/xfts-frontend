@@ -13,7 +13,7 @@ import { useEffect, useState } from "react";
 import {
   getAllCustomers,
   getAllExchanges,
-  getAlltrades,
+  getAllTrades,
   type Customer,
   type Exchange,
   type Trade,
@@ -86,7 +86,7 @@ export default function EnhancedDashboard() {
 
   useEffect(() => {
     async function initialize() {
-      setTrades(await getAlltrades());
+      setTrades(await getAllTrades());
       setExchanges(await getAllExchanges());
       setCustomers(await getAllCustomers());
     }
@@ -194,7 +194,7 @@ export default function EnhancedDashboard() {
           {/* Portfolio Chart */}
           <Card className="lg:col-span-2">
             <CardHeader className="flex items-center justify-between">
-              <CardTitle>Top Customers</CardTitle>
+              <CardTitle>Top 3 Customers</CardTitle>
               <CardDescription
                 className="text-blue-700"
                 onClick={() => navigate("/admin-customers")}

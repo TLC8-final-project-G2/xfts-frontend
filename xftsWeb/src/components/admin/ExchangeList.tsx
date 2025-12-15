@@ -20,7 +20,7 @@ export default function ExchangeList() {
     setExchanges((prev) =>
       prev.map((exchange) =>
         exchange.id === id
-          ? { ...exchange, isActive: !exchange.active }
+          ? { ...exchange, active: !exchange.active }
           : exchange
       )
     );
@@ -41,15 +41,11 @@ export default function ExchangeList() {
                     <div className="flex space-x-2">
                       <span className="bg-amber-300 w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold">
                         {exchange.name[0]}
+                        {exchange.name[exchange.name.length - 1]}
                       </span>
-                      <div className="">
-                        <Label htmlFor={`switch-${exchange.id}`}>
-                          {exchange.name}
-                        </Label>
-                        <p className="text-xs text-gray-500">
-                          {exchange.name} ms
-                        </p>
-                      </div>
+                      <Label htmlFor={`switch-${exchange.id}`}>
+                        {exchange.name}
+                      </Label>
                     </div>
                     <Switch
                       id={`switch-${exchange.id}`}
