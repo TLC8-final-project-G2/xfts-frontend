@@ -87,39 +87,6 @@ export const mockHistory = [
   },
 ];
 
-export const mockPortfolios: Portfolio[] = [
-  {
-    id: "1",
-    name: "Growth Portfolio",
-    value: 125430,
-    dayChange: 2150,
-    dayChangePercent: 1.74,
-    assets: 12,
-    performance: [
-      { date: "Mon", value: 120000 },
-      { date: "Tue", value: 122000 },
-      { date: "Wed", value: 121500 },
-      { date: "Thu", value: 124000 },
-      { date: "Fri", value: 125430 },
-    ],
-  },
-  {
-    id: "2",
-    name: "Conservative Portfolio",
-    value: 89200,
-    dayChange: -340,
-    dayChangePercent: -0.38,
-    assets: 8,
-    performance: [
-      { date: "Mon", value: 89500 },
-      { date: "Tue", value: 89300 },
-      { date: "Wed", value: 89400 },
-      { date: "Thu", value: 89100 },
-      { date: "Fri", value: 89200 },
-    ],
-  },
-];
-
 export const mockAssets: AssetHolding[] = [
   {
     symbol: "AAPL",
