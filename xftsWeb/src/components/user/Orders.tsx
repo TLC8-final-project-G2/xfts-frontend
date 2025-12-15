@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +16,7 @@ import { TrendingUp, TrendingDown, Edit2, X } from "lucide-react";
 import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogFooter,} from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import type { HistoricalTrade } from "@/types/historicalTrade";
-import { mockHistory } from "@/types/mockData";
+import { getUserOrders, getUserOrderTrades } from "@/api/orders/getAllOrders";
 
 interface EditOrderModalProps {
   trade: HistoricalTrade | null;
@@ -141,7 +141,8 @@ function EditTradeModal({
 }
 
 export default function Orders() {
-  const [trades, setTrades] = useState<HistoricalTrade[]>(mockHistory);
+  const [orders, setOrders] = useState<any[]>([]); 
+  const [trades, setTrades] = useState<HistoricalTrade[]>([]);
   const [searchSymbol, setSearchSymbol] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [filterSide, setFilterSide] = useState<string>("all");
@@ -162,12 +163,12 @@ export default function Orders() {
   });
 
   const stats = {
-    total: trades.length,
-    successful: trades.filter((t) => t.status === "SUCCESSFUL").length,
-    cancelled: trades.filter((t) => t.status === "CANCELLED").length,
-    failed: trades.filter((t) => t.status === "FAILED").length,
-    open: trades.filter((t)=> t.status === "OPEN").length,
-    filled: trades.filter((t)=> t.status === "FILLED").length
+    total: orders.length,
+    successful: orders.filter((t) => t.status === "SUCCESSFUL").length,
+    cancelled: orders.filter((t) => t.status === "CANCELLED").length,
+    failed: orders.filter((t) => t.status === "FAILED").length,
+    open: orders.filter((t)=> t.status === "OPEN").length,
+    filled: orders.filter((t)=> t.status === "FILLED").length
   };
 
   const handleCancelTrade = (id: string) => {
@@ -186,6 +187,28 @@ export default function Orders() {
     setTrades(trades.map((t) => (t.id === id ? { ...t, ...updates } : t)));
     setEditingTradeId(null);
   };
+  
+  useEffect(() => {
+    async function fetchOrders() {
+      try {
+        const userOrders = await getUserOrders();
+        setOrders(userOrders.data);
+        
+        // const tradesData = await Promise.all(
+        //   userOrders.map(async (order: { id: string }) => {
+        //     const orderTrades = await getUserOrderTrades(order.id); 
+        //     return orderTrades;
+        //   })
+        // );
+        
+        // setTrades(tradesData.flat());
+      } catch (error) {
+        console.error("Failed to fetch orders or trades:", error);
+      }
+    }
+
+    fetchOrders();
+  }, []);
 
   return (
     <div className="space-y-6 p-6">
@@ -285,71 +308,63 @@ export default function Orders() {
                 <th className="px-6 py-3 text-left font-semibold">Quantity</th>
                 <th className="px-6 py-3 text-left font-semibold">Price</th>
                 <th className="px-6 py-3 text-left font-semibold">Total</th>
-                <th className="px-6 py-3 text-left font-semibold">P&L</th>
                 <th className="px-6 py-3 text-left font-semibold">Status</th>
                 <th className="px-6 py-3 text-left font-semibold">Date</th>
                 <th className="px-6 py-3 text-center font-semibold">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {filteredTrades.map((trade) => (
+              {orders.map((order) => (
                 <tr
-                  key={trade.id}
+                  key={order.id}
                   className="border-b border-border hover:bg-muted/50 transition"
                 >
-                  <td className="px-6 py-3 font-semibold">{trade.symbol}</td>
+                  <td className="px-6 py-3 font-semibold">{order.stockTicker}</td>
                   <td className="px-6 py-3">
                     <Badge
-                      variant={trade.side === "BUY" ? "default" : "secondary"}
+                      variant={order.side === "BUY" ? "default" : "secondary"}
                     >
-                      {trade.side}
+                      {order.side}
                     </Badge>
                   </td>
-                  <td className="px-6 py-3">{trade.quantity}</td>
+                  <td className="px-6 py-3">{order.quantity}</td>
                   <td className="px-6 py-3">
-                    ${trade.executedPrice.toFixed(2)}
+                    ${order.price}
                   </td>
                   <td className="px-6 py-3">
-                    ${trade.totalValue.toLocaleString()}
-                  </td>
-                  <td
-                    className={`px-6 py-3 font-semibold flex items-center gap-1 ${trade.pnl > 0 ? "text-green-600" : trade.pnl < 0 ? "text-red-600" : "text-muted-foreground"}`}
-                  >
-                    {trade.pnl > 0 && <TrendingUp size={14} />}
-                    {trade.pnl < 0 && <TrendingDown size={14} />}$
-                    {Math.abs(trade.pnl).toFixed(2)}
+                    {(order.price * order.quantity)}
                   </td>
                   <td className="px-6 py-3">
                     <Badge
                       variant={
-                        trade.status === "SUCCESSFUL"
+                        order.status === "SUCCESSFUL"
                           ? "secondary"
-                          : trade.status === "CANCELLED"
+                          : order.status === "CANCELLED"
                             ? "outline"
                             : "destructive"
                       }
                     >
-                      {trade.status}
+                      {order.status}
                     </Badge>
                   </td>
                   <td className="px-6 py-3 text-muted-foreground">
-                    {trade.executedAt}
+                    {order.createdAt}
                   </td>
                   <td className="px-6 py-3">
                     <div className="flex items-center justify-center gap-2">
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => setEditingTradeId(trade.id)}
+                        onClick={() => setEditingTradeId(order.id)}
                         className="text-blue-600 hover:text-blue-700"
                       >
                         <Edit2 size={16} />
                       </Button>
-                      {trade.status !== "CANCELLED" && (
+                      {order.status !== "CANCELLED" && (
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => handleCancelTrade(trade.id)}
+                          onClick={() => handleCancelTrade(order.id)}
                           className="text-red-600 hover:text-red-700"
                         >
                           <X size={16} />
@@ -362,7 +377,7 @@ export default function Orders() {
             </tbody>
           </table>
         </div>
-        {filteredTrades.length === 0 && (
+        {orders.length === 0 && (
           <div className="p-8 text-center">
             <p className="text-muted-foreground">No trades found</p>
           </div>
