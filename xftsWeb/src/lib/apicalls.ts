@@ -36,6 +36,14 @@ export type Exchange = {
   active: boolean;
 };
 
+export type Summary = {
+   totalTrades: number,
+    openTrades: number,
+    filledTrades: number,
+    successfulTrades: number,
+    canceledTrades: number,
+    failedTrades: number
+}
 
 export type PortfolioDetailResponseDTO = 
  {
@@ -109,7 +117,7 @@ export async function getAllCustomers() {
 export async function getAllTrades() {
   try {
     const token = sessionStorage.getItem("token");
-    const response = await fetch("/api/users/admin/customers", {
+    const response = await fetch("/api/users/admin/trades", {
       headers: {
         Authorization: `Bearer ${token}`,
       },
