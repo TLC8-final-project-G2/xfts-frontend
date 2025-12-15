@@ -103,12 +103,8 @@ export const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
     { name: "Consumer Tech", value: 11, fill: "#111827" },
     { name: "Cash", value: 30, fill: "#2563eb" },
   ];
-  // Calculate total value of the portfolio
-const totalValue = portfolio.trades?.reduce(
-  (acc, trade) => acc + trade.totalValue,
-  0
-) ?? 0;
-
+  
+const totalValue = portfolio.trades?.reduce((acc, trade) => acc + trade.totalValue,0) ?? 0;
 
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden bg-gray-50">
