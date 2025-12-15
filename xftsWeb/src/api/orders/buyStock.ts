@@ -3,8 +3,8 @@ import { apiFetch } from "../base";
 interface BuyStockRequestBody{
   "type": string,
   "side": string,
-  "quantity": Number,
-  "price"?: Number,
+  "quantity": number,
+  "price"?: number,
   "product": string,
   "clientId": string,
   "portfolioId"?: string

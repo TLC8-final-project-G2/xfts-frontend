@@ -82,9 +82,9 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
 
     } catch (err){
 
-    }
+    };
 
-  }
+  };
 
   const hasValidQuantity = Number.isInteger(quantity) && quantity > 0;
   const hasValidLimitPrice = orderType === "MARKET" || ((orderType === "LIMIT") && limitPrice.trim() && (Number(limitPrice) > 0));
@@ -247,7 +247,7 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
       </main>
 
       {/* Right Panel: Order Entry */}
-      <aside className="w-80 border-l border-gray-200 bg-white hidden md:flex flex-col shrink-0">
+      {(sessionStorage.getItem('role') === 'USER') && <aside className="w-80 border-l border-gray-200 bg-white hidden md:flex flex-col shrink-0">
         <div className="p-6 border-b border-gray-200">
           <h2 className="text-sm font-medium text-gray-900 mb-4">
             Place Order
@@ -380,7 +380,7 @@ const StockDetails: React.FC<ProductProps> = ({ product, onBack }) => {
             <ArrowUpRight className="w-4 h-4" />
           </button>
         </div>
-      </aside>
+      </aside>}
     </div>
   );
 };
