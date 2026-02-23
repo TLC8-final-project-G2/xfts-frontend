@@ -98,9 +98,9 @@ export default function Orders() {
         </Card>
         <Card>
           <CardContent className="pt-6">
-            <p className="text-sm text-muted-foreground">Partially Filled</p>
+            <p className="text-sm text-muted-foreground">Successful</p>
             <p className="text-2xl font-bold text-green-600">
-              {summary?.partiallyFilledTrades}
+              {summary?.successfulTrades}
             </p>
           </CardContent>
         </Card>
@@ -108,7 +108,7 @@ export default function Orders() {
           <CardContent className="pt-6">
             <p className="text-sm text-muted-foreground">Cancelled</p>
             <p className="text-2xl font-bold text-zinc-500">
-              {summary?.cancelledTrades}
+              {summary?.canceledTrades}
             </p>
           </CardContent>
         </Card>
@@ -116,7 +116,7 @@ export default function Orders() {
         <Card>
           <CardContent className="pt-6">
             <p className="text-sm text-muted-foreground">Failed</p>
-            <p className="text-2xl font-bold text-red-600">{summary?.rejectedTrades}</p>
+            <p className="text-2xl font-bold text-red-600">{summary?.failedTrades}</p>
           </CardContent>
         </Card>
       </div>

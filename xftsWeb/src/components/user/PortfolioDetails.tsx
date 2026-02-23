@@ -87,28 +87,43 @@ export const PortfolioDetails: React.FC<PortfolioDetailsProps> = ({
   });
 
   const handleAddAssets = () => {
-    if (selectedAssets) {
-      selectedAssets.map((asset) => {
-        mockAssets.push(asset);
-        console.log("asset pushed: ", asset);
-      });
-    }
-    setSelectedAssets([]);
-    setIsAddingAssets(false);
-  };
+  if (!portfolioInfo || selectedAssets.length === 0) return;
 
+  const newTrades = selectedAssets.map((asset) => {
+    const quantity = asset.quantity ?? 1;
+
+    return {
+      stockId: asset.symbol,
+      quantity,
+      price: asset.price,
+      totalValue: Number(quantity) * asset.price,
+    };
+  });
+
+  setPortfolioInfo((prev) => {
+    if (!prev) return prev;
+
+    const updatedTrades = [...prev.trades, ...newTrades];
+
+    return {
+      ...prev,
+      trades: updatedTrades,
+      totalTrades: updatedTrades.length,
+      openTrades: updatedTrades.length,
+    };
+  });
+
+  setSelectedAssets([]);
+  setIsAddingAssets(false);
+};
   const allocationData = [
     { name: "Crypto", value: 25, fill: "#f97316" },
     { name: "Stocks", value: 17, fill: "#16a34a" },
     { name: "Consumer Tech", value: 11, fill: "#111827" },
     { name: "Cash", value: 30, fill: "#2563eb" },
   ];
-  // Calculate total value of the portfolio
-const totalValue = portfolio.trades?.reduce(
-  (acc, trade) => acc + trade.totalValue,
-  0
-) ?? 0;
-
+  
+const totalValue = portfolio.trades?.reduce((acc, trade) => acc + trade.totalValue,0) ?? 0;
 
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden bg-gray-50">
@@ -219,7 +234,7 @@ const totalValue = portfolio.trades?.reduce(
                       <DialogTitle>Add Asset</DialogTitle>
                     </DialogHeader>
                     <DialogDescription>
-                      {/* Add new assets to {portfolio.name} */}
+                      Add new assets to {portfolio.portfolioName}
                     </DialogDescription>
                     <div className="space-y-4">
                       <div className="flex space-x-2 items-center relative">
